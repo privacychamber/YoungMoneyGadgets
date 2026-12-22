@@ -1,34 +1,48 @@
-# YoungMoney Gadgets — Feature Matrix & Launch Checklist
+# YoungMoney Gadgets — Feature Matrix & Launch Checklist (`LAUNCH_CHECKLIST.md`)
 
-## Feature Matrix
+Statuses: `tested` (verified by automated PHPUnit/Playwright tests), `implemented` (coded and route-verified), `simulated` (working deterministic local test adapter awaiting live credentials), `blocked` (external merchant action required).
 
-| Area | Feature | State | Notes / Evidence |
-| --- | --- | --- | --- |
-| Brand & UI | Wordmark, Manrope, `#FFFFFF`/`#101010`/`#F4F4F4`/`#15499A`/`#C1FA00` tokens | `implemented` + `tested` | Zero lime-on-white; corners 2–8px; verified across 360/390/768/1024/1440 |
-| Homepage | CMS-driven Hero, 6 Category Cutouts, Fresh Drops, Under ₹2K Lime Banner, Cinema at Home Dark Feature, Vibe Grid, Brand Directory, Compare, Business CTA | `implemented` + `tested` | Live Medusa data + snapshot rollback tested |
-| Catalog | Exact 16 reference brands + Amazon Devices, Swiss Military Audio, Aiwa Audio, Carvaan range | `implemented` + `tested` | 18 brand entries verified in `/store/ym/bootstrap` |
-| Search | Predictive search, model/SKU matching, aliases (`airbuds`, `smart watch`, `Fireboltt`), Levenshtein typo tolerance | `implemented` + `tested` | Live API & Playwright E2E verified |
-| Discovery | `/shop`, `/category/[slug]`, `/brands`, `/brands/[slug]`, `/drops`, `/under-2000`, `/collections/[slug]`, URL filters, mobile filter sheet | `implemented` + `tested` | Live Under ₹2K strictly `< 200000` paise |
-| PDP & Tools | Zoom gallery, variant matrix, PIN check, back-in-stock, specs, compatible items, moderated reviews, sticky mobile bar | `implemented` + `tested` | JSON-LD Product/Offer included |
-| Compare & Wishlist | Side-by-side 2–4 item compare with diff-only & unknown values; shareable wishlist links | `implemented` | `/compare`, `/wishlist`, `/wishlist/[shareId]` |
-| Bundles & Reels | Interactive 3–5 item bundle builder (10% server-validated discount); Shoppable Reels cards | `implemented` | `/bundles`, `/reels` (static editorial frames until video CDN ready) |
-| Checkout & Payments | Guest checkout, GSTIN invoice fields, coupon validation, COD rules, atomic last-unit reservation, idempotency | `implemented` + `tested` | 2-thread race test returned `[201, 409]` |
-| Razorpay Adapter | HMAC-SHA256 signature verify, failed-payment retry, webhook dedup | `simulated` + `tested` | Local test mode; live Razorpay keys required before launch |
-| Shipping Adapter | Serviceability, ETA, COD rules, deterministic test AWB | `simulated` + `tested` | Local test mode; Shiprocket credentials required before launch |
-| Order Tracking | Secure guest tracking (order # + email/phone verification), cross-customer 403 denial, printable GST invoice, cancel/return | `implemented` + `tested` | Verified 403 for wrong email, 200 for owner |
-| Business & Gifting | `/business` enquiry form saving to admin, quote-to-draft-order conversion | `implemented` + `tested` | Live quote submission verified |
-| Merchant Admin | Native Medusa Admin + `/app/youngmoney` Ops Studio (KPIs, CMS publish/rollback, Orders/COD/refunds, Inventory/CSV, Quotes, Reviews, Audit) | `implemented` + `tested` | Fulfil, partial refund, CMS publish/rollback API verified |
-| Analytics & SEO | Consent-gated `dataLayer` with purchase dedup & PII stripping; canonicals, `robots.txt`, `sitemap.xml` | `implemented` | Live GA4 / Meta Pixel IDs unset (`blocked` on credentials) |
-| Media Storage | Local static generated photography (12 rights-cleared assets) | `simulated` | S3/MinIO bucket credentials optional for production |
-| Auth & MFA | Medusa Admin email/password auth + staff RBAC matrix | `implemented` | Interactive TOTP MFA enforcement recommended before prod launch |
+## Feature & Requirements Matrix
+| Feature | Route(s) | Permission | Verification | Status |
+| --- | --- | --- | --- | --- |
+| 14-Section CMS Homepage | `/` | Public | PHPUnit + Playwright (1440/390) | `tested` |
+| Strict `Under ₹2,000` (`< 200000` paise) | `/under-2000` | Public | PHPUnit (`₹1,999.99` in, `₹2,000.00` out) | `tested` |
+| Brand Directory & Filtered Destinations | `/brands`, `/brands/{slug}` | Public | PHPUnit HTTP 200 | `tested` |
+| Category Tree & Empty Subcategory Hiding | `/category/{slug}`, `/shop` | Public | Seeded flags + HTTP 200 | `implemented` |
+| Alias Search & Typo Tolerance | `/search`, `/api/search` | Public | PHPUnit (`airbuds`, `Fireboltt`, `smart watch`) | `tested` |
+| PDP, Variant Matrix, PIN Check, Zoom | `/product/{slug}` | Public | PHPUnit + Playwright E2E | `tested` |
+| Side-by-Side Compare (2–4 items) | `/compare` | Public | PHPUnit HTTP 200 | `implemented` |
+| Build Your Own Bundle (10% off) | `/bundles` | Public | PHPUnit integer rounding allocation | `tested` |
+| Shoppable Reels (poster-first) | `/reels` | Public | PHPUnit HTTP 200 | `implemented` |
+| Revocable Wishlist Share Links | `/wishlist`, `/wishlist/{token}` | Public | PHPUnit (`410` after revoke) | `tested` |
+| AJAX Cart Drawer & Undo Toast | `/cart`, `/api/cart/*` | Public | Playwright E2E add-to-bag | `tested` |
+| Guest Checkout + Server Quote (no `₹0` flash) | `/checkout`, `/api/quote` | Public | PHPUnit + Playwright E2E | `tested` |
+| Atomic Last-Unit Lock & Expiry Command | `/api/checkout/place`, `ym:expire-reservations` | System | PHPUnit (201 then 409 + expiry) | `tested` |
+| Razorpay Payment Verification & Webhook Dedup | `/api/checkout/verify`, `/hooks/razorpay` | Public/HMAC | PHPUnit (local HMAC test mode) | `simulated` |
+| Shiprocket Shipping Adapter & AWB | `/api/serviceability`, `/admin/orders/{id}/fulfil` | `orders.fulfil` | Deterministic local test adapter | `simulated` |
+| Guest Order Tracking & Cross-Customer Denial | `/track`, `/invoice/{orderNumber}` | Contact match / Auth | PHPUnit (`403` cross-customer) | `tested` |
+| Printable GST Invoice (CGST/SGST vs IGST) | `/invoice/{orderNumber}` | Contact match / Auth | PHPUnit + schema aligned | `implemented` |
+| B2B Corporate Gifting Enquiries | `/business`, `/admin/quotes` | `quotes.manage` | PHPUnit HTTP 200 | `implemented` |
+| Merchant Admin Overview & Reports | `/admin` | `overview.read` | PHPUnit + Playwright | `tested` |
+| Admin Products, Inline Edit & CSV | `/admin/products*` | `catalog.write` | PHPUnit HTTP 200 | `implemented` |
+| Admin Inventory Ledger & Serials | `/admin/inventory*` | `inventory.write` | PHPUnit HTTP 200 | `implemented` |
+| Admin Orders, Refunds (ceiling) & COD | `/admin/orders*` | `orders.read/fulfil/refund` | PHPUnit partial refund ceiling | `tested` |
+| Admin CMS Draft / Publish / Rollback | `/admin/cms*` | `cms.write` | PHPUnit publish + rollback | `tested` |
+| RBAC Least-Privilege Enforcement | `/admin/*` | 6 Roles | PHPUnit (`catalog` blocked `403`) | `tested` |
+| LSCache / CDN Cache Isolation | Private routes | Middleware | PHPUnit + `curl -I` headers | `tested` |
+| Production Demo-Adapter Refusal Guard | `AdapterService` | Env guard | PHPUnit (`RuntimeException`) | `tested` |
+| Live Razorpay API & Merchant KYC | `.env` | Secret Mgr | Awaits live keys | `blocked` |
+| Live Shiprocket API & Courier Pickups | `.env` | Secret Mgr | Awaits live account | `blocked` |
+| Legal Policies & CA-Reviewed GST Config | `/policies/*`, `/admin/settings` | Merchant/CA | Draft copy flagged | `blocked` |
+| Real Licensed Photography & Verified Reviews | Media / Reviews | Merchant | Demo assets / zero fake reviews | `blocked` |
+| GA4 / Meta Consent-Gated Live Tags | `resources/js/app.js` | Marketing | Awaits live IDs | `blocked` |
 
-## Unresolved Items & Credentials Required Before Launch
-- [ ] **Razorpay Live/Test Keys:** Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, and `RAZORPAY_MODE=live` via Secrets Manager.
-- [ ] **Shiprocket API Credentials:** Set `SHIPPING_ADAPTER=shiprocket`, `SHIPROCKET_EMAIL`, `SHIPROCKET_PASSWORD`, and pickup location.
-- [ ] **S3-Compatible Object Storage:** Provision bucket and set `S3_*` variables for merchant image uploads.
-- [ ] **Transactional Email / SMS:** Wire Resend/SES/MSG91 for order confirmations, abandoned checkout recovery (consent-gated), and back-in-stock alerts.
-- [ ] **Analytics IDs:** Supply `NEXT_PUBLIC_GA4_MEASUREMENT_ID` and `NEXT_PUBLIC_META_PIXEL_ID` if external tracking is desired.
-- [ ] **Legal & Tax Review:** Replace draft policies (`privacy`, `terms`, `returns`, `shipping`) with counsel-reviewed DPDP Act 2023 copy. Have a Chartered Accountant verify HSN codes, CGST/SGST vs IGST invoice templates, and place-of-supply logic.
-- [ ] **Production Catalog:** Disable `ALLOW_DEMO_CATALOG=false` and `ALLOW_DEMO_ADAPTERS=false`, remove `DEMO-*` SKUs, upload rights-cleared brand photography, and confirm distributor/warranty terms.
-- [ ] **Security Hardening:** Rotate `JWT_SECRET`, `COOKIE_SECRET`, database password, and owner admin password; enable TLS/HTTPS, HSTS, staff MFA, and automated Postgres backups.
-- [ ] **Field Performance (RUM):** Measure real-user LCP (≤2.5s), INP (≤200ms), and CLS (≤0.1) at p75 after hosting deployment.
+## Pre-Launch Gate Checklist
+- [ ] Replace `DEMO-*` catalog with real licensed SKU data, verified MRPs, HSN codes, and warranty terms
+- [ ] Set `APP_ENV=production`, `APP_DEBUG=false`, `YM_ALLOW_DEMO_CATALOG=false`, `YM_ALLOW_DEMO_ADAPTERS=false`
+- [ ] Rotate all staff passwords and remove demo accounts (`owner@`, `catalog@`, `shopper@`, etc.)
+- [ ] Provision live Razorpay (`KEY_ID`, `KEY_SECRET`, `WEBHOOK_SECRET`) & Shiprocket credentials
+- [ ] Complete CA review of GST inclusive calculation, CGST/SGST vs IGST rules, and invoice layout
+- [ ] Replace draft policy text (`/policies/privacy`, `/policies/terms`, `/policies/returns`, `/policies/shipping`)
+- [ ] Configure cPanel cron jobs, daily DB backups, SSL, and LSCache bypass rules per `DEPLOY-CPANEL.md`
+- [ ] Run staging smoke tests and verify Lighthouse mobile CWV (`LCP ≤ 2.5s`, `INP ≤ 200ms`, `CLS ≤ 0.1`)

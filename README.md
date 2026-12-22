@@ -1,89 +1,74 @@
-# YoungMoney Gadgets
+# YoungMoney Gadgets (`YoungMoney` — *Tech That Gets You.*)
 
-**Tagline:** *Tech That Gets You.*  
-Single-merchant, multi-brand Indian electronics store built with **TypeScript, Next.js 15 App Router, Tailwind CSS v4**, **Medusa v2.25.1**, **PostgreSQL 16**, and **Redis 7**.
+Single-merchant, multi-brand Indian electronics storefront and independent Shopify-style merchant admin built on **Laravel 12.77 + Blade + Alpine.js + precompiled Tailwind CSS v4 (Vite) + MySQL 8.4 InnoDB**.
 
-> **Important:** Seeded catalog items (`DEMO-*` SKUs), prices, ratings, policies, and test adapters are strictly for local development and are excluded from search indexing when `ALLOW_DEMO_CATALOG=true`. Do not deploy demo adapters or fictional listings to production.
+Architected strictly for **cPanel / LiteSpeed shared hosting** (India region): zero production Node.js, Python, Redis, Meilisearch, Docker, or persistent workers.
 
-## Architecture Diagram
+> **Branch note:** The initial Next.js 15 + Medusa v2.25.1 + PostgreSQL + Redis prototype was cleanly preserved on git branch `archive/nextjs-medusa-v1` before pivoting to the V3 Laravel shared-hosting architecture.
 
+## Key Capabilities
+- **Catalog & Discovery:** 18 brand entries (exact 16 reference labels + `Swiss Military Audio` and `Aiwa Audio` filtered destinations, `Amazon Devices`, editable `Carvaan` range), full category tree (hiding empty unconfirmed categories), URL-persisted filters, mobile filter sheet, alias search (`airbuds`, `TWS`, `smart watch`, `Fireboltt`, `boat`) with Levenshtein typo tolerance, strict `Under ₹2,000` (`price_paise < 200000`: `₹1,999.99` included, `₹2,000.00` excluded).
+- **14-Section CMS Homepage:** Editable, reorderable, hideable, draft/publish/rollback section editor (`Find your frequency.` hero through opt-in `Get it before everyone else` newsletter).
+- **Buying Journey:** Zoomable PDP gallery, variant selector, PIN delivery/COD check, back-in-stock signup, moderated reviews, 2–4 item side-by-side compare (differences-only + explicit unknowns), Build Your Own Bundle (10% off with exact integer-paise line allocation), poster-first Shoppable Reels, revocable Wishlist share links (`410 Gone` after revoke), AJAX cart drawer with undo toast.
+- **Checkout, Payments & GST:** Guest checkout, optional GSTIN invoice fields, live server-recalculated quotes (no `₹0` flash), coupon validation, rule-based COD, Razorpay HMAC-SHA256 verification + webhook deduplication, Shiprocket deterministic local test adapter, CGST/SGST vs IGST printable invoices, guest tracking + eligible cancel/return, `/business` B2B quote capture.
+- **Merchant Admin (`/admin`):** 6 least-privilege RBAC roles (`owner`, `catalog`, `warehouse`, `finance`, `marketing`, `support`), KPI overview, inline product edit + CSV import/export, row-locked inventory ledger + serials, orders/dispatch/refund/COD workflows, CMS editor, B2B quote-to-draft conversion, review moderation, audit & webhook logs.
+- **Shared-Hosting Hardening:** Database drivers for sessions, cache, locks & queues; `CacheIsolationMiddleware` emitting `private, no-store` & `X-LiteSpeed-Cache-Control: no-cache`; bounded cron worker & reservation expiry (`ym:expire-reservations`); production guard refusing silent local demo adapters when `APP_ENV=production` & `YM_ALLOW_DEMO_ADAPTERS=false`.
+
+## Entity-Relationship Overview
 ```mermaid
-flowchart LR
-  Shopper["Shopper Browser (360–1440px)"] --> Next["Next.js App Router Storefront (:3000)"]
-  Next --> BFF["BFF Proxy (/api/ym/*)"]
-  BFF --> Medusa["Medusa v2.25.1 Server (:9000)"]
-  Merchant["Merchant Staff"] --> Admin["Medusa Admin + YoungMoney Ops (/app/youngmoney)"]
-  Admin --> Medusa
-  Medusa --> PG["PostgreSQL 16 (Canonical Catalog, Orders, ym_commerce)"]
-  Medusa --> Redis["Redis 7 (Cache/Queues)"]
-  Medusa --> Rzp["Razorpay Test Adapter / Webhook HMAC"]
-  Medusa --> Ship["Shiprocket / Local Deterministic PIN Adapter"]
+erDiagram
+    BRANDS ||--o{ PRODUCTS : owns
+    PRODUCTS }o--o{ CATEGORIES : belongs_to
+    PRODUCTS }o--o{ COLLECTIONS : featured_in
+    PRODUCTS ||--o{ VARIANTS : has
+    PRODUCTS ||--o{ PRODUCT_SPECS : defines
+    PRODUCTS ||--o{ MEDIA : displays
+    PRODUCTS ||--o{ REVIEWS : receives
+    VARIANTS ||--o{ INVENTORY_LEVELS : stocked_in
+    LOCATIONS ||--o{ INVENTORY_LEVELS : holds
+    VARIANTS ||--o{ RESERVATIONS : locked_by
+    USERS ||--o{ ORDERS : places
+    ORDERS ||--o{ ORDER_ITEMS : contains
+    ORDERS ||--o{ PAYMENT_ATTEMPTS : tracks
+    ORDERS ||--o{ SHIPMENTS : dispatches
+    ORDERS ||--o{ REFUNDS : refunds
+    ORDERS ||--o| COD_SETTLEMENTS : reconciles
+    USERS }o--o{ ROLES : assigned
+    ROLES }o--o{ PERMISSIONS : grants
+    PAGES ||--o{ SECTIONS : renders
+    BUNDLES ||--o{ BUNDLE_SLOTS : groups
+    VIDEOS }o--o{ PRODUCTS : tags
 ```
-
-## Directory Layout
-- `docker-compose.yml` — PostgreSQL 16 (`5432`) & Redis 7 (`6379`)
-- `apps/backend/apps/backend/` — Medusa v2.25.1 backend, custom `ymCommerce` module (20 PostgreSQL tables), native + custom API routes, scheduled jobs, unit tests, and Admin UI extension (`/app/youngmoney`)
-- `apps/backend/sample-import.csv` — Sample SKU CSV template
-- `apps/storefront/` — Next.js 15.5.31 App Router storefront, Tailwind CSS v4, Manrope font, unit tests (Vitest), and E2E tests (Playwright)
-- `screenshots/` — Captured `360px`, `390px`, `768px`, `1024px`, and `1440px` Playwright screenshots
-- `PLAN.md`, `PROGRESS.md`, `MERCHANT_GUIDE.md`, `LAUNCH_CHECKLIST.md`
 
 ## Local Setup
-
 ```bash
-# 1. Start PostgreSQL 16 and Redis 7
-docker compose up -d
-
-# 2. Configure env files (copy from .env.example and set real publishable key after seed)
-cp .env.example apps/backend/apps/backend/.env
-
-# 3. Run migrations + base India (INR) store seed
-cd apps/backend/apps/backend
-npx medusa db:migrate
-
-# 4. Run idempotent YoungMoney catalog seed (exact 16 brands + filtered destinations, 16 DEMO products)
-npx medusa exec ./src/scripts/seed-youngmoney.ts
-
-# 5. Create dev admin user
-npx medusa user -e owner@youngmoneygadgets.in -p "YoungMoneyDemo#2026"
-
-# 6. Start Medusa backend (http://localhost:9000, admin at http://localhost:9000/app/youngmoney)
-npm run dev
-
-# 7. In a second terminal, start Next.js storefront (http://localhost:3000)
-cd apps/storefront
+composer install
 npm install
-npm run build && npm run start
+cp .env.example .env   # or configure MySQL InnoDB creds
+php artisan key:generate
+php artisan migrate --force
+php artisan db:seed --force   # idempotent demo catalog (dev only!)
+npm run build
+php artisan serve --host=127.0.0.1 --port=8000
 ```
-
-## Demo Accounts & Test Codes
-- **Merchant Admin URL:** `http://localhost:9000/app/youngmoney`
-- **Dev Owner Login:** `owner@youngmoneygadgets.in` / `YoungMoneyDemo#2026` *(change immediately for any shared environment)*
-- **Coupons:**
-  - `YM10` — 10% off orders ≥ ₹1,500 (capped at ₹500)
-  - `FLAT200` — ₹200 off orders ≥ ₹1,999
-  - `EXPIRED10` — inactive coupon (used to test rejection)
-- **Test PIN Codes:**
-  - `400013` — Mumbai (serviceable, free standard, express air, COD enabled)
-  - `193001` — Prepaid-only zone (COD blocked)
-  - `999999` — Unserviceable test PIN (checkout blocked)
-- **Special Test SKUs:**
-  - `DEMO-SM-ANC28-LAST` — qty `1` for atomic last-unit race testing
-  - `DEMO-MSH-OV5-BLK` — `cod_eligible: false` (high-value prepaid-only rule)
-  - `DEMO-VAKU-MS01-BLK` — qty `0` (out-of-stock + back-in-stock signup)
 
 ## Test & Verification Commands
-
 ```bash
-# Backend unit tests (pricing, GST, coupons, COD rules, Razorpay HMAC, RBAC)
-npm --prefix apps/backend/apps/backend run test:unit
-
-# Storefront typecheck, unit tests, lint, production build
-npm --prefix apps/storefront run typecheck
-npm --prefix apps/storefront run test:unit
-npm --prefix apps/storefront run lint
-npm --prefix apps/storefront run build
-
-# Playwright E2E + responsive screenshots (requires both :3000 and :9000 running)
-npm --prefix apps/storefront run test:e2e
+composer check-platform-reqs
+npm run build
+php artisan test tests/Feature/YoungMoneyV3Test.php
 ```
+
+## Demo Accounts (Development Only)
+- Customer: `shopper@youngmoneygadgets.in` / `ShopperDemo#2026`
+- Admin Owner: `owner@youngmoneygadgets.in` / `YoungMoneyDemo#2026`
+- Admin Catalog: `catalog@youngmoneygadgets.in` / `YoungMoneyDemo#2026`
+
+## Related Docs
+- [PLAN.md](PLAN.md) — Architecture, assumptions, acceptance criteria
+- [PROGRESS.md](PROGRESS.md) — Session progress tracker
+- [HOSTING.md](HOSTING.md) — Shared hosting constraints & Laravel 12→13 upgrade path
+- [DEPLOY-CPANEL.md](DEPLOY-CPANEL.md) — cPanel release, cron, LSCache, backup & rollback guide
+- [MERCHANT_GUIDE.md](MERCHANT_GUIDE.md) — Merchant admin operating handbook
+- [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) — Feature matrix & production go-live gates
+- [sample-import.csv](sample-import.csv) — SKU CSV update template

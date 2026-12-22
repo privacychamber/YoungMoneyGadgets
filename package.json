@@ -1,19 +1,18 @@
 {
-  "name": "youngmoney-gadgets",
-  "private": true,
-  "version": "1.0.0",
-  "description": "YoungMoney Gadgets — Indian multi-brand electronics store (Next.js App Router + Medusa v2.25.1 + PostgreSQL + Redis)",
-  "scripts": {
-    "db:up": "docker compose up -d",
-    "db:down": "docker compose down",
-    "dev:backend": "npm --prefix apps/backend run dev",
-    "dev:storefront": "npm --prefix apps/storefront run dev",
-    "build:backend": "npm --prefix apps/backend run build",
-    "build:storefront": "npm --prefix apps/storefront run build",
-    "typecheck:backend": "npm --prefix apps/backend run typecheck",
-    "typecheck:storefront": "npm --prefix apps/storefront run typecheck",
-    "lint:storefront": "npm --prefix apps/storefront run lint",
-    "test:unit": "npm --prefix apps/backend run test:unit && npm --prefix apps/storefront run test:unit",
-    "test:e2e": "npm --prefix apps/storefront run test:e2e"
-  }
+    "$schema": "https://www.schemastore.org/package.json",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "vite build",
+        "dev": "vite"
+    },
+    "devDependencies": {
+        "@tailwindcss/vite": "^4.0.0",
+        "alpinejs": "^3.17.6",
+        "axios": "^1.11.0",
+        "concurrently": "^9.0.1",
+        "laravel-vite-plugin": "^2.0.0",
+        "tailwindcss": "^4.0.0",
+        "vite": "^7.0.7"
+    }
 }

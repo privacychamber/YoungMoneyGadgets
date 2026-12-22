@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+:root {
+  --ym-white: #ffffff;
+  --ym-ink: #101010;
+  --ym-muted: #525252;
+  --ym-subtle: #666666;
+  --ym-grey: #f4f4f4;
+  --ym-grey-hover: #ebebeb;
+  --ym-border: #e5e5e5;
+  --ym-border-strong: #d0d0d0;
+  --ym-cobalt: #15499a;
+  --ym-cobalt-dark: #0e3575;
+  --ym-lime: #c1fa00;
+  --ym-lime-hover: #b2e600;
+  --ym-radius-sm: 4px;
+  --ym-radius-md: 6px;
+  --ym-radius-lg: 8px;
+}
+
+@theme {
+  --color-ym-white: #ffffff;
+  --color-ym-ink: #101010;
+  --color-ym-grey: #f4f4f4;
+  --color-ym-cobalt: #15499a;
+  --color-ym-lime: #c1fa00;
+  --font-display: "Space Grotesk", "Manrope", system-ui, sans-serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--ym-white);
+  color: var(--ym-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  background-color: var(--ym-white);
+  color: var(--ym-ink);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ym-cobalt);
+  outline-offset: 2px;
+}
+
+.ym-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+@media (min-width: 768px) {
+  .ym-container {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .ym-container {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .ym-container {
+    padding-left: 64px;
+    padding-right: 64px;
+  }
+}
+
+.ym-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.ym-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Safe-area aware mobile bottom bar */
+.ym-mobile-bar {
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+
+/* Hover image swap on desktop product cards */
+@media (hover: hover) {
+  .ym-card-img-wrap:hover .ym-img-secondary {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  header, footer, .ym-mobile-bar, .no-print {
+    display: none !important;
+  }
+}
