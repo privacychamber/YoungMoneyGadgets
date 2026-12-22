@@ -1,0 +1,19 @@
+{
+  "name": "youngmoney-gadgets",
+  "private": true,
+  "version": "1.0.0",
+  "description": "YoungMoney Gadgets — Indian multi-brand electronics store (Next.js App Router + Medusa v2.25.1 + PostgreSQL + Redis)",
+  "scripts": {
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "dev:backend": "npm --prefix apps/backend run dev",
+    "dev:storefront": "npm --prefix apps/storefront run dev",
+    "build:backend": "npm --prefix apps/backend run build",
+    "build:storefront": "npm --prefix apps/storefront run build",
+    "typecheck:backend": "npm --prefix apps/backend run typecheck",
+    "typecheck:storefront": "npm --prefix apps/storefront run typecheck",
+    "lint:storefront": "npm --prefix apps/storefront run lint",
+    "test:unit": "npm --prefix apps/backend run test:unit && npm --prefix apps/storefront run test:unit",
+    "test:e2e": "npm --prefix apps/storefront run test:e2e"
+  }
+}

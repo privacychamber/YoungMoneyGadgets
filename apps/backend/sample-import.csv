@@ -1,0 +1,5 @@
+sku,slug,title,brand,model,category,price_rupees,mrp_rupees,gst_rate,stock,cod_eligible
+DEMO-BOAT-ADALPHA-BLK,boat-airdopes-alpha-tws-demo,"boAt Airdopes Alpha TWS Earbuds (Demo)",boat,AD-ALPHA-26,earbuds,1299.00,2999.00,18,28,true
+DEMO-NOISE-CFP4-CHR,noise-colorfit-pulse-demo,"Noise ColorFit Pulse 4 Smartwatch (Demo)",noise,CF-PULSE4,smartwatches,1899.00,3999.00,18,22,true
+DEMO-PORT-RS20-BLK,portronics-resound-20w-demo,"Portronics Resound 20W Speaker (Demo)",portronics,POR-RS20,bluetooth-speakers,1699.00,3499.00,18,19,true
+DEMO-QUBO-DC27K-BLK,qubo-dashcam-pro-2k-demo,"Qubo Car Dash Cam Pro 2.7K (Demo)",qubo,QB-DC27K,dash-cameras,4490.00,6990.00,18,14,true

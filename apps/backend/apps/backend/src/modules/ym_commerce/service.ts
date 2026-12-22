@@ -1,0 +1,48 @@
+import { MedusaService } from "@medusajs/framework/utils"
+import {
+  YmAbandonedCheckout,
+  YmAuditLog,
+  YmBackInStock,
+  YmBrand,
+  YmBusinessQuote,
+  YmCmsSection,
+  YmCoupon,
+  YmInventoryMovement,
+  YmOrderExt,
+  YmPincodeRule,
+  YmProductMeta,
+  YmReservation,
+  YmReturnRequest,
+  YmReview,
+  YmSerialNumber,
+  YmStaffMember,
+  YmStoreSetting,
+  YmVariantMeta,
+  YmWebhookEvent,
+  YmWishlist,
+} from "./models/entities"
+
+class YmCommerceService extends MedusaService({
+  YmBrand,
+  YmProductMeta,
+  YmVariantMeta,
+  YmCmsSection,
+  YmReview,
+  YmWishlist,
+  YmBackInStock,
+  YmBusinessQuote,
+  YmStoreSetting,
+  YmPincodeRule,
+  YmSerialNumber,
+  YmInventoryMovement,
+  YmWebhookEvent,
+  YmAuditLog,
+  YmReservation,
+  YmCoupon,
+  YmOrderExt,
+  YmReturnRequest,
+  YmAbandonedCheckout,
+  YmStaffMember,
+}) {}
+
+export default YmCommerceService
