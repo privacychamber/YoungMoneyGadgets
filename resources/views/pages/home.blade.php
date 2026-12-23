@@ -248,8 +248,8 @@
 
             {{-- 09 BRANDS YOU LOVE + COMPARE --}}
             @case('brands_directory')
-                <section class="ym-container pt-14 lg:pt-20">
-                    <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
+                <section class="ym-container pt-14 lg:pt-20 ym-reveal">
+                    <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
                         <div>
                             <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#525252] mb-1">{{ $sec->eyebrow }}</p>
                             <h2 class="font-display text-[26px] lg:text-[32px] font-bold tracking-[-0.03em]">{{ $sec->title }}</h2>
@@ -259,9 +259,9 @@
                             <a href="/brands" class="hover:text-[#15499A]">All brands →</a>
                         </div>
                     </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 border-t border-l border-[#e5e5e5]">
                         @foreach($brands->where('destination_type', '!=', 'filtered_destination') as $b)
-                            <a href="/brands/{{ $b->slug }}" class="h-14 px-3 bg-[#F4F4F4] hover:bg-[#101010] hover:text-white rounded-[4px] flex items-center justify-center text-center text-[13px] font-extrabold transition-colors">{{ $b->name }}</a>
+                            <a href="/brands/{{ $b->slug }}" class="h-16 px-3 border-r border-b border-[#e5e5e5] bg-white hover:bg-[#101010] hover:text-[#C1FA00] flex items-center justify-center text-center text-[13px] font-extrabold tracking-[-0.01em] transition-colors duration-150">{{ $b->name }}</a>
                         @endforeach
                     </div>
                 </section>

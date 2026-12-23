@@ -107,7 +107,30 @@ h1, h2, h3, .font-display {
   }
 }
 
+/* Prevent Alpine modals/drawers flashing or stacking before JS hydration */
+[x-cloak] {
+  display: none !important;
+}
+
+.ym-header-scrolled {
+  box-shadow: 0 1px 0 rgba(16, 16, 16, 0.06), 0 8px 24px rgba(16, 16, 16, 0.04);
+}
+
+/* Subtle editorial scroll reveal (never hides content at opacity 0) */
+.ym-reveal {
+  opacity: 1;
+  transform: translateY(10px);
+  transition: transform 200ms ease-out;
+}
+.ym-reveal.ym-revealed {
+  transform: translateY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .ym-reveal {
+    opacity: 1;
+    transform: none;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

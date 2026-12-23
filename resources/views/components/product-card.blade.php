@@ -25,10 +25,10 @@
             <svg class="w-[18px] h-[18px]" :class="$store.ym.hasWishlist('{{ $product->slug }}') ? 'fill-[#101010] stroke-[#101010]' : 'fill-none stroke-[#101010]'" stroke-width="1.75" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
         </button>
 
-        {{-- Quick view button (by button, not hover trap) --}}
+        {{-- Quick view button (hover/focus reveal keeps studio imagery gallery-clean) --}}
         <button type="button" @click="$store.ym.openQuickView('{{ $product->slug }}', $el)"
                 aria-label="Quick view {{ $product->title }}"
-                class="hidden sm:inline-flex items-center absolute bottom-2 right-2 h-8 px-2.5 bg-white/90 hover:bg-white text-[#101010] text-[11px] font-bold rounded-[4px] cursor-pointer">
+                class="hidden sm:inline-flex items-center absolute bottom-2 right-2 h-8 px-2.5 bg-white/95 hover:bg-[#C1FA00] text-[#101010] text-[11px] font-bold rounded-[4px] border border-[#e5e5e5] cursor-pointer sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 transition-opacity duration-150">
             Quick view
         </button>
 

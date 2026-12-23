@@ -78,9 +78,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware('staff:catalog.write')->group(function () {
         Route::get('/products', [AdminController::class, 'products'])->name('products');
-        Route::post('/products/{product}', [AdminController::class, 'updateProduct'])->name('products.update');
         Route::get('/products/export-csv', [AdminController::class, 'exportCsv'])->name('products.export');
         Route::post('/products/import-csv', [AdminController::class, 'importCsv'])->name('products.import');
+        Route::post('/products/{product}', [AdminController::class, 'updateProduct'])->name('products.update');
     });
 
     Route::middleware('staff:inventory.write')->group(function () {

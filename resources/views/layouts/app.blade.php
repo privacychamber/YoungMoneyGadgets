@@ -17,6 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     @yield('preload')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>[x-cloak]{display:none!important;}</style>
     @yield('head_extra')
 </head>
 <body class="min-h-screen flex flex-col bg-white text-[#101010] antialiased" x-data>
@@ -32,7 +33,7 @@
 
     {{-- Header (~72px desktop; 2-row mobile; collapses smoothly on downward scroll) --}}
     <header x-data="ymHeader()" @scroll.window.passive="onScroll()"
-            :class="hidden ? '-translate-y-full' : 'translate-y-0'"
+            :class="[hidden ? '-translate-y-full' : 'translate-y-0', scrolled ? 'ym-header-scrolled' : '']"
             class="sticky top-0 z-40 w-full bg-white border-b border-[#e5e5e5] transition-transform duration-200 ease-out">
         <div class="ym-container">
             <div class="flex items-center justify-between gap-3 h-[60px] lg:h-[72px]">
@@ -414,6 +415,5 @@
     </div>
 
     @yield('scripts')
-    <style>[x-cloak] { display: none !important; }</style>
 </body>
 </html>

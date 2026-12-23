@@ -17,7 +17,7 @@
         <p class="text-[15px] text-[#525252] mt-2 max-w-[640px]">Enter through a brand landing page or browse by product type — every path opens the exact same canonical products.</p>
     </div>
 
-    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-12">
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3 mb-12">
         @foreach($primary as $b)
             <a href="/brands/{{ $b->slug }}" class="group border border-[#e5e5e5] hover:border-[#101010] rounded-[6px] p-5 bg-white flex flex-col justify-between min-h-[116px] transition-colors">
                 <span class="font-display text-[19px] font-bold tracking-[-0.02em] group-hover:text-[#15499A]">{{ $b->name }}</span>

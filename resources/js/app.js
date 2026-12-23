@@ -256,9 +256,11 @@ Alpine.data('ymHeader', () => ({
   megaOpen: false,
   mobileMenuOpen: false,
   hidden: false,
+  scrolled: false,
   lastY: 0,
   onScroll() {
     const y = window.scrollY;
+    this.scrolled = y > 12;
     if (y > 140 && y > this.lastY + 10) {
       this.hidden = true;
       this.megaOpen = false;
@@ -270,3 +272,18 @@ Alpine.data('ymHeader', () => ({
 }));
 
 Alpine.start();
+
+// Subtle reduced-motion-safe scroll reveal
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+  document.querySelectorAll('.ym-reveal').forEach((el) => el.classList.add('ym-revealed'));
+} else {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('ym-revealed');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -40px 0px', threshold: 0.05 });
+  document.querySelectorAll('.ym-reveal').forEach((el) => io.observe(el));
+}

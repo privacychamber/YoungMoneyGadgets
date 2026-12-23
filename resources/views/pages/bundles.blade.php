@@ -69,7 +69,7 @@
                             <span class="text-[#525252] mr-1.5" x-text="'0' + (idx + 1)"></span>
                             <span x-text="slot.label"></span>
                         </h2>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="grid grid-cols-1 gap-3" :class="slot.options.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'">
                             <template x-for="opt in slot.options" :key="opt.variant_id">
                                 <button type="button" :disabled="opt.available_qty <= 0" @click="selected[slot.id] = opt"
                                         :class="selected[slot.id]?.variant_id === opt.variant_id ? 'border-[#101010] bg-[#F4F4F4]' : 'border-[#e5e5e5] bg-white hover:border-[#101010]'"
