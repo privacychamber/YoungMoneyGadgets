@@ -11,9 +11,9 @@
             full_name: '{{ old('full_name', auth()->user()?->name ?? '') }}',
             line1: '',
             line2: '',
-            city: 'Mumbai',
-            state: 'Maharashtra',
-            pincode: '400013',
+            city: '',
+            state: '',
+            pincode: '',
             business_name: '',
             gstin: '',
             coupon_code: '',
@@ -21,6 +21,7 @@
             shipping_method: 'standard',
             is_bundle_order: {{ !empty($isBundle) ? 'true' : 'false' }},
         },
+        mobileSummaryOpen: false,
         quote: {
             subtotal_paise: {{ (int) ($cart['subtotal_paise'] ?? 0) }},
             bundle_discount_paise: 0,
@@ -36,7 +37,7 @@
             cod_allowed: true,
             cod_block_reason: null,
         },
-        serviceability: { serviceable: true, city: 'Mumbai', eta_label: 'Est. 2–3 business days', cod_available: true, reason: null },
+        serviceability: { serviceable: true, city: '', eta_label: 'Enter your 6-digit PIN for delivery estimate', cod_available: true, reason: null },
         quoteBusy: false,
         quoteLoaded: false,
         submitting: false,
@@ -59,7 +60,7 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, Accept: 'application/json' },
                     body: JSON.stringify({
-                        pincode: this.form.pincode,
+                        pincode: this.form.pincode || '400013',
                         coupon_code: this.form.coupon_code,
                         payment_method: this.form.payment_method,
                         shipping_method: this.form.shipping_method,
@@ -69,6 +70,10 @@
                 if (r.ok) {
                     const d = await r.json();
                     this.serviceability = d.serviceability;
+                    if (this.form.pincode.length === 6 && d.serviceability.serviceable) {
+                        if (!this.form.city && d.serviceability.city && !d.serviceability.city.startsWith('PIN ')) this.form.city = d.serviceability.city;
+                        if (!this.form.state && d.serviceability.state) this.form.state = d.serviceability.state;
+                    }
                     this.quote = d.totals;
                     this.quoteLoaded = true;
                 }
@@ -154,9 +159,9 @@
     {{-- Razorpay Local Test Payment Step --}}
     <template x-if="placed && paymentStep">
         <div class="max-w-[540px] mx-auto border border-[#101010] rounded-[6px] p-8 bg-[#F4F4F4] space-y-5">
-            <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#15499A]">RAZORPAY TEST MODE · SERVER-SIGNED HMAC</span>
+            <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#15499A]">TEST CHECKOUT · SECURE PAYMENT</span>
             <h2 class="font-display text-[26px] font-bold">Complete payment for <span x-text="placed.order_number"></span></h2>
-            <p class="text-[14px] text-[#525252]">Amount locked server-side: <strong class="text-[#101010] tabular-nums" x-text="$store.ym.formatInr(placed.grand_total_paise)"></strong>. Stock is held safely during verification.</p>
+            <p class="text-[14px] text-[#525252]">Order total: <strong class="text-[#101010] tabular-nums" x-text="$store.ym.formatInr(placed.grand_total_paise)"></strong>. Your items are reserved while we confirm payment.</p>
             <div x-show="paymentError" class="p-3 bg-[#fef2f2] border border-[#fecaca] text-[#b91c1c] text-[13px] font-semibold rounded-[4px]" x-text="paymentError"></div>
             <div class="flex flex-col gap-2.5">
                 <button type="button" :disabled="submitting" @click="simulatePayment('success')"
@@ -275,7 +280,7 @@
                         <input type="radio" value="cod" x-model="form.payment_method" @change="refreshQuote()" class="accent-[#101010]">
                         <div>
                             <div class="text-[14px] font-bold">Cash on Delivery (COD)</div>
-                            <div class="text-[12px] text-[#525252]">Rule-based eligibility</div>
+                            <div class="text-[12px] text-[#525252]">Available on eligible PIN codes & orders</div>
                         </div>
                     </label>
                 </div>
@@ -287,16 +292,23 @@
             </button>
         </form>
 
-        {{-- Summary Rail --}}
+        {{-- Summary Rail (collapsible on mobile, sticky on desktop) --}}
         <aside class="lg:col-span-5">
-            <div class="border border-[#e5e5e5] rounded-[6px] p-6 bg-[#F4F4F4] space-y-4 sticky top-24">
-                <h2 class="font-display text-[20px] font-bold">Order summary</h2>
+            <div class="border border-[#e5e5e5] rounded-[6px] p-5 lg:p-6 bg-[#F4F4F4] space-y-4 lg:sticky lg:top-24">
+                <button type="button" @click="mobileSummaryOpen = !mobileSummaryOpen" class="w-full flex items-center justify-between lg:cursor-default">
+                    <h2 class="font-display text-[20px] font-bold">Order summary</h2>
+                    <span class="lg:hidden text-[13px] font-bold text-[#15499A]" x-text="mobileSummaryOpen ? 'Hide' : 'Show items'"></span>
+                </button>
+                <div :class="mobileSummaryOpen ? 'block' : 'hidden lg:block'" class="space-y-4">
                 <ul class="divide-y divide-[#e5e5e5] text-[13px]">
                     @foreach(($cart['items'] ?? []) as $ci)
                         <li class="py-2.5 flex items-center justify-between gap-3">
-                            <div class="min-w-0">
-                                <div class="font-bold truncate">{{ $ci['title'] }}</div>
-                                <div class="text-[12px] text-[#525252]">{{ $ci['variant_title'] }} × {{ $ci['quantity'] }}</div>
+                            <div class="flex items-center gap-3 min-w-0">
+                                <img src="{{ $ci['image'] }}" alt="{{ $ci['title'] }}" class="w-12 h-12 rounded-[4px] object-cover bg-white shrink-0">
+                                <div class="min-w-0">
+                                    <div class="font-bold truncate">{{ $ci['title'] }}</div>
+                                    <div class="text-[12px] text-[#525252]">{{ $ci['variant_title'] }} × {{ $ci['quantity'] }}</div>
+                                </div>
                             </div>
                             <span class="font-bold tabular-nums shrink-0">{{ \App\Support\Money::formatInr($ci['line_total_paise']) }}</span>
                         </li>
@@ -305,7 +317,7 @@
 
                 {{-- Coupon --}}
                 <div class="flex gap-2 pt-2">
-                    <input type="text" x-model="form.coupon_code" placeholder="Coupon (e.g. YM10)" class="flex-1 h-10 px-3 bg-white border border-[#d0d0d0] rounded-[4px] text-[13px] uppercase font-mono">
+                    <input type="text" x-model="form.coupon_code" placeholder="Promo code (e.g. YM10)" class="flex-1 h-10 px-3 bg-white border border-[#d0d0d0] rounded-[4px] text-[13px] uppercase font-mono">
                     <button type="button" @click="refreshQuote()" class="h-10 px-4 bg-[#101010] text-white text-[12px] font-bold rounded-[4px] cursor-pointer">Apply</button>
                 </div>
                 <p x-show="quote.coupon_message && !quote.coupon_valid" x-text="quote.coupon_message" class="text-[12px] font-semibold text-[#b91c1c]"></p>
@@ -325,7 +337,8 @@
                         <span class="tabular-nums" x-text="$store.ym.formatInr(quote.grand_total_paise)"></span>
                     </div>
                 </div>
-                <p class="text-[11px] text-[#525252]">All totals, discounts, shipping, and GST are recalculated authoritatively on the server in integer paise.</p>
+                <p class="text-[11px] text-[#525252]">All prices include applicable GST. Final totals are confirmed before payment.</p>
+                </div>
             </div>
         </aside>
     </div>

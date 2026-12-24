@@ -1,0 +1,10 @@
+# YoungMoney Gadgets V5 — Design & UX Audit (`V5_DESIGN_AUDIT.md`)
+
+## Key UX & Copy Improvements
+- **Zero Engineering Jargon on Storefront:** Automated PHPUnit test asserts absence of `canonical products`, `integer paise`, `server-recalculated`, `server-signed hmac`, `rule-based eligibility`, and `amount locked server-side` across `/`, `/brands`, `/bundles`, `/checkout`, `/under-2000`, and `/shop`.
+- **Natural Gen Z Commercial Voice:** Concise, direct copy tailored for Indian shoppers (e.g., *"Available on eligible PIN codes & orders"*, *"Bundle discount is applied automatically at checkout before payment."*, *"All prices include applicable GST. Final totals are confirmed before payment."*).
+- **Homepage & Product Cards:** Carbon Black `#101010`, Acid Lime `#C1FA00` (black text only), Cobalt `#15499A`, Soft Grey `#F4F4F4`, White `#FFFFFF`, `Space Grotesk` headings, `Manrope` body/tabular prices. Added colour swatches on multi-colour product cards, hover-reveal `Quick view`, hairline editorial brands directory, and balanced `7×2` brand directory grid.
+- **Product Detail Page (PDP):** Added data-driven feature highlights with crisp SVG icons, expandable FAQs accordion, optional manual-play product video, and client-side recently viewed strip alongside variant switching, PIN/COD check, zoom lightbox, and sticky mobile purchase bar.
+- **Checkout Refinement:** Removed prefilled fictional address defaults (`Mumbai` / `Maharashtra` / `400013`), added PIN-based city/state auto-suggestion, added product thumbnails to order summary, sticky desktop summary + collapsible mobile summary, and friendly payment failure/retry messaging.
+- **Merchant Admin Redesign:** Collapsible SVG-icon sidebar with grouped navigation, global search, notification bell with live counts, profile dropdown, quick actions, real DB inline SVG revenue/orders charts, previous-period comparison deltas, setup checklist, and contextual help tooltips (`title`) for metric formulas.
+- **Preview Overlay Fix:** Inline `[x-cloak]{display:none!important;}` in `<head>` of both storefront and admin layouts prevents hidden modals/drawers from stacking before JS hydrates.

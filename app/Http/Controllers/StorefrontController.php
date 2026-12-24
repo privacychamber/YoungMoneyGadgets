@@ -204,8 +204,8 @@ class StorefrontController extends Controller
             'eyebrow' => $customEyebrow ?: ($under2kOnly ? 'STRICTLY BELOW ₹2,000' : ($department ? strtoupper(str_replace('-', ' ', $department)) : 'DIRECTORY')),
             'title' => $customTitle ?: ($under2kOnly ? 'Under ₹2,000' : ($department ? ucwords(str_replace('-', ' ', $department)) : 'All tech & audio')),
             'description' => $customDesc ?: ($under2kOnly
-                ? 'Live in-stock variants strictly below ₹2,000 (₹1,999.99 qualifies; ₹2,000.00 excluded).'
-                : 'Same canonical products whether you browse by category or brand.'),
+                ? 'Everyday audio, watches, speakers & power gear in stock under ₹2,000.'
+                : 'Audio, wearables, speakers, power banks and desk essentials curated for everyday India.'),
             'lockedCategory' => $lockedCategory,
             'lockedBrand' => $lockedBrand,
             'under2kOnly' => $under2kOnly,

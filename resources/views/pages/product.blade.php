@@ -339,6 +339,61 @@
         </div>
     </section>
 
+    {{-- Feature Highlights & Product FAQs (data-driven only) --}}
+    @if(!empty($product->highlights_json) || !empty($product->faqs_json) || !empty($product->video_url))
+        <section class="mt-14 pt-10 border-t border-[#e5e5e5] grid grid-cols-1 lg:grid-cols-12 gap-8">
+            @if(!empty($product->highlights_json))
+                <div class="lg:col-span-5 space-y-3">
+                    <h2 class="font-display text-[22px] font-bold">Key highlights</h2>
+                    <ul class="space-y-2.5">
+                        @foreach((array) $product->highlights_json as $hl)
+                            <li class="flex items-start gap-2.5 text-[14px]">
+                                <svg class="w-4 h-4 text-[#15499A] mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+                                <span>{{ $hl }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+            @if(!empty($product->faqs_json))
+                <div class="lg:col-span-7 space-y-2.5">
+                    <h2 class="font-display text-[22px] font-bold mb-2">FAQs</h2>
+                    @foreach((array) $product->faqs_json as $faq)
+                        <details class="border border-[#e5e5e5] rounded-[4px] p-4 bg-white">
+                            <summary class="font-bold text-[14px] cursor-pointer">{{ $faq['q'] ?? '' }}</summary>
+                            <p class="text-[14px] text-[#525252] mt-2">{{ $faq['a'] ?? '' }}</p>
+                        </details>
+                    @endforeach
+                </div>
+            @endif
+            @if(!empty($product->video_url))
+                <div class="lg:col-span-12">
+                    <h2 class="font-display text-[22px] font-bold mb-3">Product video</h2>
+                    <video controls preload="none" poster="{{ $product->video_poster ?: $product->primaryImage() }}" class="w-full max-w-[720px] rounded-[6px] bg-[#101010]">
+                        <source src="{{ $product->video_url }}">
+                    </video>
+                </div>
+            @endif
+        </section>
+    @endif
+
+    {{-- Recently Viewed --}}
+    <section x-show="$store.ym.recentlyViewed.filter(i => i.slug !== '{{ $product->slug }}').length > 0" x-cloak class="mt-14 pt-10 border-t border-[#e5e5e5]">
+        <div class="flex items-center justify-between mb-5">
+            <h2 class="font-display text-[22px] font-bold">Recently viewed</h2>
+            <button type="button" @click="$store.ym.clearViewed()" class="text-[12px] text-[#525252] underline cursor-pointer">Clear</button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <template x-for="rv in $store.ym.recentlyViewed.filter(i => i.slug !== '{{ $product->slug }}').slice(0, 4)" :key="rv.slug">
+                <a :href="'/product/' + rv.slug" class="group border border-[#e5e5e5] hover:border-[#101010] rounded-[6px] p-2.5 flex flex-col gap-2">
+                    <img :src="rv.img" :alt="rv.title" class="w-full aspect-square object-cover rounded-[4px] bg-[#F4F4F4]">
+                    <div class="text-[13px] font-bold line-clamp-1 group-hover:text-[#15499A]" x-text="rv.title"></div>
+                    <div class="text-[13px] font-extrabold tabular-nums" x-text="rv.priceLabel"></div>
+                </a>
+            </template>
+        </div>
+    </section>
+
     {{-- Zoom Lightbox --}}
     <div x-show="zoomOpen" x-cloak @keydown.escape.window="zoomOpen = false" @click="zoomOpen = false"
          class="fixed inset-0 z-[80] bg-black/85 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Zoomed product image">

@@ -80,8 +80,11 @@ class AdminController extends Controller
     {
         $days = max(1, min(365, (int) $request->query('days', 30)));
         $cutoff = now()->subDays($days);
+        $prevStart = now()->subDays($days * 2);
 
         $orders = Order::where('created_at', '>=', $cutoff)->get();
+        $prevOrders = Order::where('created_at', '>=', $prevStart)->where('created_at', '<', $cutoff)->get();
+
         $eligible = $orders->where('order_status', '!=', 'cancelled');
         $paidOrCod = $eligible->whereIn('payment_status', ['paid', 'cod_pending', 'partially_refunded']);
 
@@ -90,18 +93,40 @@ class AdminController extends Controller
         $netSalesPaise = max(0, $grossPaise - $refundsPaise);
         $aovPaise = $paidOrCod->count() > 0 ? intdiv($grossPaise, $paidOrCod->count()) : 0;
 
+        $prevEligible = $prevOrders->where('order_status', '!=', 'cancelled')->whereIn('payment_status', ['paid', 'cod_pending', 'partially_refunded']);
+        $prevNetPaise = max(0, (int) $prevEligible->sum('grand_total_paise') - (int) $prevOrders->sum('refunded_paise'));
+        $salesDeltaPct = $prevNetPaise > 0 ? round((($netSalesPaise - $prevNetPaise) / $prevNetPaise) * 100, 1) : null;
+        $ordersDeltaPct = $prevOrders->count() > 0 ? round((($orders->count() - $prevOrders->count()) / $prevOrders->count()) * 100, 1) : null;
+
+        // Build daily revenue & orders trend series (up to 14 buckets for clean SVG chart)
+        $bucketDays = min($days, 14);
+        $trend = [];
+        for ($i = $bucketDays - 1; $i >= 0; $i--) {
+            $dStart = now()->subDays($i)->startOfDay();
+            $dEnd = now()->subDays($i)->endOfDay();
+            $dayOrders = $orders->filter(fn ($o) => $o->created_at && $o->created_at->between($dStart, $dEnd));
+            $trend[] = [
+                'label' => $dStart->format('d M'),
+                'orders' => $dayOrders->count(),
+                'revenue_paise' => (int) $dayOrders->where('order_status', '!=', 'cancelled')->sum('grand_total_paise'),
+            ];
+        }
+
         $pendingFulfilments = $eligible->whereIn('fulfilment_status', ['unfulfilled', 'packed'])->count();
         $lowStock = InventoryLevel::with('variant.product')
             ->whereColumn('available_qty', '<=', 'low_stock_threshold')
             ->orderBy('available_qty')
-            ->limit(10)
+            ->limit(8)
             ->get();
 
-        $topSkus = OrderItem::select('sku', 'product_title', DB::raw('SUM(quantity) as units'), DB::raw('SUM(net_paid_line_paise) as revenue'))
-            ->groupBy('sku', 'product_title')
+        $topSkus = OrderItem::select('sku', 'product_title', 'image_path', DB::raw('SUM(quantity) as units'), DB::raw('SUM(net_paid_line_paise) as revenue'))
+            ->groupBy('sku', 'product_title', 'image_path')
             ->orderByDesc('revenue')
             ->limit(5)
             ->get();
+
+        $recentOrders = Order::with('items')->latest()->limit(6)->get();
+        $cfg = Setting::getConfig('store_config');
 
         $counts = [
             'orders' => $orders->count(),
@@ -114,9 +139,29 @@ class AdminController extends Controller
             'open_quotes' => Quote::whereIn('status', ['new', 'reviewing', 'quoted'])->count(),
             'pending_reviews' => Review::where('status', 'pending')->count(),
             'open_returns' => ReturnRequest::whereNotIn('status', ['refunded', 'rejected'])->count(),
+            'sales_delta_pct' => $salesDeltaPct,
+            'orders_delta_pct' => $ordersDeltaPct,
+            'total_products' => Product::count(),
+            'total_customers' => User::where('is_staff', false)->count(),
         ];
 
-        return view('admin.dashboard', compact('counts', 'days', 'lowStock', 'topSkus'));
+        $setupChecklist = [
+            ['label' => 'Store identity & contact details configured', 'done' => !empty($cfg['store_name']) && !empty($cfg['support_email']), 'href' => '/admin/settings'],
+            ['label' => 'Seller GSTIN configured (CA review required)', 'done' => !empty($cfg['gstin']), 'href' => '/admin/settings'],
+            ['label' => 'Non-demo live products added', 'done' => Product::where('is_demo', false)->exists(), 'href' => '/admin/products/create'],
+            ['label' => 'Live Razorpay keys connected', 'done' => !empty(config('youngmoney.razorpay.key_id')) && config('youngmoney.razorpay.mode') !== 'local_test', 'href' => '/admin/settings'],
+            ['label' => 'Shipping zones & COD rules reviewed', 'done' => DB::table('shipping_rules')->exists(), 'href' => '/admin/shipping'],
+            ['label' => 'Final legal policies published (non-draft)', 'done' => collect($cfg['policies'] ?? [])->every(fn ($p) => empty($p['draft'])), 'href' => '/admin/pages'],
+        ];
+
+        $notifications = array_values(array_filter([
+            $counts['pending_fulfilments'] > 0 ? ['text' => "{$counts['pending_fulfilments']} order(s) awaiting fulfilment", 'href' => '/admin/orders'] : null,
+            $counts['low_stock'] > 0 ? ['text' => "{$counts['low_stock']} SKU(s) low or out of stock", 'href' => '/admin/inventory'] : null,
+            $counts['pending_reviews'] > 0 ? ['text' => "{$counts['pending_reviews']} review(s) awaiting moderation", 'href' => '/admin/marketing'] : null,
+            $counts['open_quotes'] > 0 ? ['text' => "{$counts['open_quotes']} open B2B quote enquiry(s)", 'href' => '/admin/quotes'] : null,
+        ]));
+
+        return view('admin.dashboard', compact('counts', 'days', 'lowStock', 'topSkus', 'recentOrders', 'trend', 'setupChecklist', 'notifications'));
     }
 
     public function products(Request $request)
@@ -426,6 +471,9 @@ class AdminController extends Controller
             'is_visible' => $section->is_visible,
         ];
 
+        $desktopImg = $request->hasFile('desktop_image_file') ? '/media/' . ltrim($request->file('desktop_image_file')->store('banners', 'public'), '/') : $section->desktop_image;
+        $mobileImg = $request->hasFile('mobile_image_file') ? '/media/' . ltrim($request->file('mobile_image_file')->store('banners', 'public'), '/') : $section->mobile_image;
+
         $section->update([
             'title' => $request->input('title', $section->title),
             'eyebrow' => $request->input('eyebrow', $section->eyebrow),
@@ -433,6 +481,8 @@ class AdminController extends Controller
             'cta_label' => $request->input('cta_label', $section->cta_label),
             'cta_href' => $request->input('cta_href', $section->cta_href),
             'focal_point' => $request->input('focal_point', $section->focal_point),
+            'desktop_image' => $desktopImg,
+            'mobile_image' => $mobileImg,
             'position' => (int) $request->input('position', $section->position),
             'is_visible' => $request->has('is_visible') ? $request->boolean('is_visible') : $section->is_visible,
             'status' => $action === 'draft' ? 'draft' : 'published',
@@ -493,9 +543,12 @@ class AdminController extends Controller
         $existing['tagline'] = $request->input('tagline', $existing['tagline'] ?? 'Tech That Gets You.');
         $existing['support_email'] = $request->input('support_email', $existing['support_email'] ?? '');
         $existing['gstin'] = strtoupper(trim((string) $request->input('gstin', '')));
+        $existing['seo_title'] = $request->input('seo_title', $existing['seo_title'] ?? '');
+        $existing['seo_description'] = $request->input('seo_description', $existing['seo_description'] ?? '');
+        $existing['staff_management_enabled'] = $request->boolean('staff_management_enabled');
         Setting::updateOrCreate(['key' => 'store_config'], ['value_json' => $existing, 'updated_by' => $request->user()->email]);
         Cache::flush();
-        $this->audit($request, 'settings.update', 'settings', 'store_config', 'Updated store identity & GST settings');
+        $this->audit($request, 'settings.update', 'settings', 'store_config', 'Updated store identity, SEO & GST settings');
         return back()->with('status', 'Store settings saved.');
     }
 }

@@ -17,6 +17,8 @@ class Product extends Model
     protected $casts = [
         'compatibility' => 'array',
         'box_contents' => 'array',
+        'highlights_json' => 'array',
+        'faqs_json' => 'array',
         'search_aliases' => 'array',
         'compatible_product_slugs' => 'array',
         'first_published_at' => 'datetime',

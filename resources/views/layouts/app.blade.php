@@ -16,7 +16,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     @yield('preload')
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @php
+        $manifestPath = public_path('build/manifest.json');
+        $manifest = file_exists($manifestPath) ? json_decode(file_get_contents($manifestPath), true) : [];
+        $cssFile = $manifest['resources/css/app.css']['file'] ?? null;
+        $jsFile = $manifest['resources/js/app.js']['file'] ?? null;
+    @endphp
+    @if($cssFile)
+        <link rel="stylesheet" href="/build/{{ $cssFile }}">
+    @endif
+    @if($jsFile)
+        <script type="module" src="/build/{{ $jsFile }}"></script>
+    @endif
     <style>[x-cloak]{display:none!important;}</style>
     @yield('head_extra')
 </head>
@@ -69,7 +80,7 @@
                                placeholder="Search earbuds, watch, SKU, boAt..." aria-label="Search products, brands, models, or SKUs"
                                class="w-full h-11 pl-10 pr-4 bg-[#F4F4F4] border border-transparent focus:border-[#101010] focus:bg-white rounded-[6px] text-[14px] outline-none transition-colors">
                     </form>
-                    <div x-show="open" x-cloak class="absolute left-0 right-0 top-[calc(100%+6px)] bg-white border border-[#e5e5e5] rounded-[6px] shadow-[0_12px_32px_rgba(16,16,16,0.08)] z-50 overflow-hidden" role="region" aria-live="polite">
+                    <div x-show="open" x-cloak style="display:none" class="absolute left-0 right-0 top-[calc(100%+6px)] bg-white border border-[#e5e5e5] rounded-[6px] shadow-[0_12px_32px_rgba(16,16,16,0.08)] z-50 overflow-hidden" role="region" aria-live="polite">
                         <template x-if="q.trim() === ''">
                             <div class="p-4 space-y-3">
                                 <template x-if="$store.ym.recentSearches.length > 0">
@@ -156,7 +167,7 @@
         </div>
 
         {{-- Desktop Shop Mega Menu --}}
-        <div x-show="megaOpen" x-cloak @click.outside="megaOpen = false" @keydown.escape.window="megaOpen = false"
+        <div x-show="megaOpen" x-cloak style="display:none" @click.outside="megaOpen = false" @keydown.escape.window="megaOpen = false"
              class="hidden lg:block absolute left-0 right-0 top-full bg-white border-b border-[#e5e5e5] shadow-[0_18px_40px_rgba(16,16,16,0.08)] z-40">
             <div class="ym-container py-8 grid grid-cols-12 gap-8">
                 <div class="col-span-8 grid grid-cols-3 gap-x-8 gap-y-6">
@@ -198,7 +209,7 @@
         </div>
 
         {{-- Mobile Drawer --}}
-        <div x-show="mobileMenuOpen" x-cloak class="fixed inset-0 z-50 lg:hidden flex" role="dialog" aria-modal="true" aria-label="Mobile menu">
+        <div x-show="mobileMenuOpen" x-cloak style="display:none" class="fixed inset-0 z-50 lg:hidden flex" role="dialog" aria-modal="true" aria-label="Mobile menu">
             <div class="fixed inset-0 bg-black/40" @click="mobileMenuOpen = false"></div>
             <div class="relative w-[86vw] max-w-[360px] bg-white h-full overflow-y-auto p-5 flex flex-col gap-6 z-10">
                 <div class="flex items-center justify-between border-b border-[#e5e5e5] pb-4">
@@ -312,7 +323,7 @@
     @endif
 
     {{-- AJAX Cart Drawer --}}
-    <div x-show="$store.ym.cartOpen" x-cloak @keydown.escape.window="$store.ym.cartOpen = false" class="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Shopping bag">
+    <div x-show="$store.ym.cartOpen" x-cloak style="display:none" @keydown.escape.window="$store.ym.cartOpen = false" class="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Shopping bag">
         <div class="fixed inset-0 bg-black/40" @click="$store.ym.cartOpen = false"></div>
         <aside class="relative z-10 w-full max-w-[440px] bg-white h-full flex flex-col border-l border-[#e5e5e5]">
             <div class="flex items-center justify-between px-5 py-4 border-b border-[#e5e5e5]">
@@ -367,13 +378,13 @@
     </div>
 
     {{-- Undo Remove Toast --}}
-    <div x-show="$store.ym.undoItem" x-cloak role="status" class="fixed bottom-20 lg:bottom-5 right-4 z-[60] bg-[#101010] text-white px-4 py-3 rounded-[6px] flex items-center gap-3">
+    <div x-show="$store.ym.undoItem" x-cloak style="display:none" role="status" class="fixed bottom-20 lg:bottom-5 right-4 z-[60] bg-[#101010] text-white px-4 py-3 rounded-[6px] flex items-center gap-3">
         <span class="text-[13px]" x-text="'Removed ' + ($store.ym.undoItem?.title || '')"></span>
         <button type="button" @click="$store.ym.undoRemove()" class="text-[13px] font-bold text-[#C1FA00] underline cursor-pointer">Undo</button>
     </div>
 
     {{-- Focus-trapped Quick View Dialog --}}
-    <div x-show="$store.ym.quickViewOpen" x-cloak @keydown.escape.window="$store.ym.closeQuickView()" class="fixed inset-0 z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Quick view">
+    <div x-show="$store.ym.quickViewOpen" x-cloak style="display:none" @keydown.escape.window="$store.ym.closeQuickView()" class="fixed inset-0 z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Quick view">
         <div class="fixed inset-0 bg-black/50" @click="$store.ym.closeQuickView()"></div>
         <div class="relative z-10 bg-white rounded-[8px] max-w-[680px] w-full overflow-hidden grid grid-cols-1 sm:grid-cols-2 border border-[#e5e5e5]">
             <div class="bg-[#F4F4F4] aspect-square">
@@ -406,7 +417,7 @@
     </div>
 
     {{-- Consent Banner (compact, positioned safely above mobile bottom bar) --}}
-    <div x-show="!$store.ym.consent.decided" x-cloak class="no-print fixed bottom-[74px] lg:bottom-4 left-4 right-4 lg:left-auto lg:right-4 lg:max-w-[460px] z-30 bg-white border border-[#d0d0d0] rounded-[6px] p-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+    <div x-show="!$store.ym.consent.decided" x-cloak style="display:none" class="no-print fixed bottom-[74px] lg:bottom-4 left-4 right-4 lg:left-auto lg:right-4 lg:max-w-[460px] z-30 bg-white border border-[#d0d0d0] rounded-[6px] p-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <p class="text-[11px] text-[#525252] leading-snug">Essential storage keeps your bag & wishlist working. Optional analytics stay off unless accepted.</p>
         <div class="flex gap-2 shrink-0">
             <button type="button" @click="$store.ym.setConsent(false, false)" class="h-8 px-2.5 border border-[#d0d0d0] text-[11px] font-bold rounded-[4px] cursor-pointer">Essential</button>

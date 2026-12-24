@@ -6,8 +6,11 @@
 @section('content')
 <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <p class="text-[13px] text-[#525252]">Inline edit title, differentiator, status, or first-variant price (in paise). Changes flush storefront cache immediately.</p>
-        <a href="/admin/products/export-csv" class="h-10 px-4 bg-[#101010] text-white text-[13px] font-bold rounded-[4px] inline-flex items-center">Export CSV</a>
+        <p class="text-[13px] text-[#525252]">Quick-edit inline or open full editor for images, variants, swatches, specs & FAQs.</p>
+        <div class="flex gap-2">
+            <a href="/admin/products/create" class="h-10 px-4 bg-[#C1FA00] hover:bg-[#b2e600] text-[#101010] text-[13px] font-extrabold rounded-[4px] inline-flex items-center">+ Add product</a>
+            <a href="/admin/products/export-csv" class="h-10 px-4 bg-[#101010] text-white text-[13px] font-bold rounded-[4px] inline-flex items-center">Export CSV</a>
+        </div>
     </div>
 
     <div class="bg-white border border-[#e5e5e5] rounded-[6px] overflow-x-auto">
@@ -29,6 +32,7 @@
                             <div class="font-bold">{{ $p->brand?->name }}</div>
                             <div class="font-mono text-[11px] text-[#525252]">{{ $fv?->sku ?? $p->slug }}</div>
                             <div class="text-[11px] text-[#666]">{{ $p->variants->count() }} variant(s)</div>
+                            <a href="/admin/products/{{ $p->id }}/edit" class="text-[11px] font-bold text-[#15499A] underline">Edit / Variants / Media →</a>
                         </td>
                         <td class="p-3 align-top" colspan="4">
                             <form action="/admin/products/{{ $p->id }}" method="POST" class="grid grid-cols-12 gap-2 items-center">

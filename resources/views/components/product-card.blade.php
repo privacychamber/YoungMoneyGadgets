@@ -39,7 +39,7 @@
         @endif
 
         @if($hasMultiple)
-            <div x-show="variantSheet" x-cloak class="absolute inset-x-0 bottom-0 bg-white/97 border-t border-[#e5e5e5] p-3 space-y-2 z-10">
+            <div x-show="variantSheet" x-cloak style="display:none" class="absolute inset-x-0 bottom-0 bg-white/97 border-t border-[#e5e5e5] p-3 space-y-2 z-10">
                 <div class="flex justify-between text-[11px] font-bold uppercase text-[#525252]">
                     <span>Choose variant</span>
                     <button type="button" @click="variantSheet = false" class="underline text-[#101010] cursor-pointer">Close</button>
@@ -67,10 +67,19 @@
         @endif
     </div>
 
-    <a href="/product/{{ $product->slug }}" class="text-[14px] sm:text-[15px] font-bold leading-[1.3] text-[#101010] hover:text-[#15499A] line-clamp-2 mb-1">
+    <a href="/product/{{ $product->slug }}" class="text-[15px] sm:text-[16px] font-bold leading-[1.3] text-[#101010] hover:text-[#15499A] line-clamp-2 mb-1">
         {{ $product->title }}
     </a>
-    <p class="text-[12px] sm:text-[13px] text-[#525252] line-clamp-1 mb-2.5">{{ $product->differentiator }}</p>
+    <p class="text-[12px] sm:text-[13px] text-[#525252] line-clamp-1 mb-2">{{ $product->differentiator }}</p>
+
+    @php $swatches = $product->variants->filter(fn ($v) => !empty($v->color_hex))->unique('color_hex'); @endphp
+    @if($swatches->count() > 1)
+        <div class="flex items-center gap-1.5 mb-2" aria-label="Available colours">
+            @foreach($swatches as $sw)
+                <span title="{{ $sw->color ?: $sw->title }}" class="w-3.5 h-3.5 rounded-full border border-[#101010]/20 inline-block" style="background-color: {{ $sw->color_hex }};"></span>
+            @endforeach
+        </div>
+    @endif
 
     <div class="mt-auto flex items-end justify-between gap-2 pt-1">
         <div class="min-w-0">

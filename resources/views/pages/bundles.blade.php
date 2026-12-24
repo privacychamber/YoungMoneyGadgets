@@ -7,7 +7,7 @@
     <div class="pb-6 mb-8 border-b border-[#e5e5e5]">
         <p class="text-[12px] font-bold uppercase tracking-[0.12em] text-[#525252] mb-1">BUILD YOUR OWN BUNDLE</p>
         <h1 class="font-display text-[32px] lg:text-[44px] font-bold tracking-[-0.035em]">{{ $bundle?->title ?? 'Better together' }}</h1>
-        <p class="text-[15px] text-[#525252] mt-1">{{ $bundle?->subtitle ?? 'Pick one item per slot to unlock bundle savings allocated cleanly per line in integer paise.' }}</p>
+        <p class="text-[15px] text-[#525252] mt-1">{{ $bundle?->subtitle ?? 'Pick one item per slot and unlock instant bundle savings.' }}</p>
     </div>
 
     @if(!$bundle || $bundle->slots->isEmpty())
@@ -102,7 +102,7 @@
                         <div class="flex justify-between text-[#15499A] font-bold"><span>Bundle discount (<span x-text="discBps / 100"></span>%)</span><span class="tabular-nums" x-text="'−' + $store.ym.formatInr(discount)"></span></div>
                         <div class="flex justify-between text-[20px] font-extrabold pt-2"><span>Estimated total</span><span class="tabular-nums" x-text="$store.ym.formatInr(subtotal - discount)"></span></div>
                     </div>
-                    <p class="text-[11px] text-[#525252]">Final server-recalculated discount is allocated per line in integer paise so partial refunds never exceed paid amounts.</p>
+                    <p class="text-[11px] text-[#525252]">Bundle discount is applied automatically at checkout before payment.</p>
                     <button type="button" :disabled="busy || Object.keys(selected).length < slots.length" @click="addBundle()"
                             class="h-12 w-full bg-[#C1FA00] hover:bg-[#b2e600] text-[#101010] text-[14px] font-extrabold rounded-[4px] cursor-pointer">
                         <span x-text="busy ? 'Adding bundle...' : 'Add bundle & checkout →'"></span>
