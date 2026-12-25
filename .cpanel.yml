@@ -1,0 +1,13 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/wearvpfc/youngmoney
+    - /bin/mkdir -p "$DEPLOYPATH"
+    - /bin/mkdir -p "$DEPLOYPATH/storage/app/public"
+    - /bin/mkdir -p "$DEPLOYPATH/storage/framework/cache/data"
+    - /bin/mkdir -p "$DEPLOYPATH/storage/framework/sessions"
+    - /bin/mkdir -p "$DEPLOYPATH/storage/framework/views"
+    - /bin/mkdir -p "$DEPLOYPATH/storage/logs"
+    - /bin/mkdir -p "$DEPLOYPATH/bootstrap/cache"
+    - /usr/bin/rsync -a --exclude='.git/' --exclude='.gitattributes' --exclude='.gitignore' --exclude='.cpanel.yml' --exclude='.editorconfig' --exclude='.env' --exclude='.env.*' --exclude='node_modules/' --exclude='vendor/' --exclude='tests/' --exclude='phpunit.xml' --exclude='storage/' --exclude='bootstrap/cache/' --exclude='public/build/' --exclude='public/storage' --exclude='public/hot' --exclude='*.log' --exclude='*.sql' --exclude='.DS_Store' --exclude='Thumbs.db' ./ "$DEPLOYPATH/"
+    - /bin/chmod 775 "$DEPLOYPATH/storage" "$DEPLOYPATH/bootstrap/cache"
