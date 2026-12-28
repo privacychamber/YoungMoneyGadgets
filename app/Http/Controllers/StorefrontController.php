@@ -71,6 +71,15 @@ class StorefrontController extends Controller
             ? Section::where('page_id', $page->id)->orderBy('position')->get()->filter(fn (Section $s) => $s->isCurrentlyActive())->values()
             : collect();
 
+        if ($sections->isEmpty()) {
+            $sections = collect([
+                new Section(['key' => 'hero', 'position' => 1, 'type' => 'hero', 'eyebrow' => 'THE AUDIO EDIT / 01', 'title' => "Find your\nfrequency.", 'subtitle' => 'Audio, wearables, power and desk tech curated for everyday India. Honest specs, GST invoices, tracked dispatch.', 'cta_label' => 'Shop headphones', 'cta_href' => '/category/headphones', 'desktop_image' => '/images/hero-audio-edit.jpg', 'mobile_image' => '/images/hero-audio-edit.jpg', 'focal_point' => '72% 28%', 'contrast_overlay' => 30, 'is_visible' => true, 'status' => 'published']),
+                new Section(['key' => 'editorial_dark', 'position' => 2, 'type' => 'editorial_dark', 'eyebrow' => 'HOME CINEMA', 'title' => 'Cinema at home.', 'subtitle' => 'Turn a plain wall into a soundstage with Mivi 2.1 channel soundbars and dedicated subwoofers.', 'cta_label' => 'Shop soundbars', 'cta_href' => '/category/soundbars', 'desktop_image' => '/images/editorial-soundbar.jpg', 'focal_point' => '72% 55%', 'contrast_overlay' => 40, 'is_visible' => true, 'status' => 'published']),
+                new Section(['key' => 'business_gifting', 'position' => 3, 'type' => 'business_cta', 'eyebrow' => 'BULK & CORPORATE', 'title' => 'Business gifting', 'subtitle' => 'Private negotiated quotes with optional GSTIN invoicing, branding notes, and pan-India dispatch.', 'cta_label' => 'Request a quote', 'cta_href' => '/business', 'is_visible' => true, 'status' => 'published']),
+                new Section(['key' => 'newsletter', 'position' => 4, 'type' => 'newsletter', 'eyebrow' => 'OPTIONAL UPDATES', 'title' => 'Get it before everyone else', 'subtitle' => 'Explicit opt-in drop alerts. Unsubscribe in one click anytime.', 'is_visible' => true, 'status' => 'published']),
+            ]);
+        }
+
         $homeCatOrder = ['earbuds', 'headphones', 'bluetooth-speakers', 'smartwatches', 'power-banks', 'dash-cameras'];
         $homeCategories = $shared['visibleCategories']
             ->where('show_on_home_strip', true)
