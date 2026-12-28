@@ -2,6 +2,22 @@
 
 Target: cPanel / LiteSpeed / MySQL InnoDB / India region. **No production Node.js, Redis, Meilisearch, Docker, persistent workers, or root access required.**
 
+## Automated Deployment (GitHub Actions → MilesWeb SSH)
+
+Workflow: `.github/workflows/deploy.yml` (runs automatically on every push to `main`).
+- Builds Vite assets (`npm ci && npm run build`) and installs production Composer dependencies (`PHP 8.3`).
+- Packages the release as `release.tar.gz` (including `vendor/` and `public/build/`, excluding `.git`, `.github`, `.env`, `.env.*`, `storage/`, `bootstrap/cache/`, `public/storage`, `public/hot`, `tests/`, and `node_modules/`).
+- Uploads over SCP and extracts with `/bin/tar` into `/home/wearvpfc/youngmoney` (never deletes existing files, never runs migrations automatically).
+- Refreshes `config:cache`, `route:cache`, and `view:cache` using `/opt/cpanel/ea-php83/root/usr/bin/php`.
+- Uses `concurrency` (`production-deploy`) to prevent overlapping deploys and `StrictHostKeyChecking=yes`.
+
+### Required GitHub Repository Secrets (`Settings → Secrets and variables → Actions`)
+- `CPANEL_HOST` — MilesWeb server hostname or IP
+- `CPANEL_PORT` — SSH port (`22999`)
+- `CPANEL_USER` — cPanel username (`wearvpfc`)
+- `CPANEL_SSH_KEY` — Private SSH key authorized in cPanel → **SSH Access**
+- `CPANEL_KNOWN_HOSTS` — Verified `known_hosts` entry for `[host]:22999` (do not disable host-key checking)
+
 ## 0. MilesWeb cPanel Git Version Control Deployment (`.cpanel.yml`)
 
 Hosting paths configured in `.cpanel.yml`:

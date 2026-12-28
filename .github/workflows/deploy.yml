@@ -1,0 +1,140 @@
+name: Deploy to MilesWeb cPanel
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and Deploy Production
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install production Composer dependencies
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
+      - name: Build Vite production assets
+        run: |
+          npm ci
+          npm run build
+          test -f public/build/manifest.json
+
+      - name: Package release archive
+        run: |
+          tar -czf release.tar.gz \
+            --exclude='./.git' \
+            --exclude='./.github' \
+            --exclude='./.gitattributes' \
+            --exclude='./.gitignore' \
+            --exclude='./.cpanel.yml' \
+            --exclude='./.editorconfig' \
+            --exclude='./.env' \
+            --exclude='./.env.*' \
+            --exclude='./node_modules' \
+            --exclude='./tests' \
+            --exclude='./phpunit.xml' \
+            --exclude='./storage' \
+            --exclude='./bootstrap/cache' \
+            --exclude='./public/storage' \
+            --exclude='./public/hot' \
+            --exclude='./release.tar.gz' \
+            --exclude='*.log' \
+            --exclude='*.sql' \
+            --exclude='.DS_Store' \
+            --exclude='Thumbs.db' \
+            .
+
+      - name: Configure SSH and verify host key
+        env:
+          CPANEL_SSH_KEY: ${{ secrets.CPANEL_SSH_KEY }}
+          CPANEL_KNOWN_HOSTS: ${{ secrets.CPANEL_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CPANEL_SSH_KEY" ] || [ -z "$CPANEL_KNOWN_HOSTS" ]; then
+            echo "Missing required SSH secrets (CPANEL_SSH_KEY or CPANEL_KNOWN_HOSTS)."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$CPANEL_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$CPANEL_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Upload release archive via SCP
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_PORT: ${{ secrets.CPANEL_PORT }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+        run: |
+          set -euo pipefail
+          scp -i ~/.ssh/id_deploy \
+            -P "$CPANEL_PORT" \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile=~/.ssh/known_hosts \
+            -o BatchMode=yes \
+            release.tar.gz \
+            "${CPANEL_USER}@${CPANEL_HOST}:/home/wearvpfc/youngmoney-release-${GITHUB_SHA}.tar.gz"
+
+      - name: Extract release and refresh Laravel caches
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_PORT: ${{ secrets.CPANEL_PORT }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          RELEASE_FILE: "/home/wearvpfc/youngmoney-release-${{ github.sha }}.tar.gz"
+        run: |
+          set -euo pipefail
+          ssh -i ~/.ssh/id_deploy \
+            -p "$CPANEL_PORT" \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile=~/.ssh/known_hosts \
+            -o BatchMode=yes \
+            "${CPANEL_USER}@${CPANEL_HOST}" "bash -se" <<EOF
+          set -euo pipefail
+          DEPLOYPATH="/home/wearvpfc/youngmoney"
+          PHP_BIN="/opt/cpanel/ea-php83/root/usr/bin/php"
+          RELEASE_ARCHIVE="${RELEASE_FILE}"
+
+          trap 'rm -f "\$RELEASE_ARCHIVE"' EXIT
+
+          /bin/mkdir -p "\$DEPLOYPATH" \
+            "\$DEPLOYPATH/storage/app/public" \
+            "\$DEPLOYPATH/storage/framework/cache/data" \
+            "\$DEPLOYPATH/storage/framework/sessions" \
+            "\$DEPLOYPATH/storage/framework/views" \
+            "\$DEPLOYPATH/storage/logs" \
+            "\$DEPLOYPATH/bootstrap/cache"
+
+          /bin/tar -xzf "\$RELEASE_ARCHIVE" -C "\$DEPLOYPATH"
+          /bin/chmod 775 "\$DEPLOYPATH/storage" "\$DEPLOYPATH/bootstrap/cache"
+
+          cd "\$DEPLOYPATH"
+          "\$PHP_BIN" artisan config:cache
+          "\$PHP_BIN" artisan route:cache
+          "\$PHP_BIN" artisan view:cache
+          EOF
+
+      - name: Clean up SSH key
+        if: always()
+        run: rm -f ~/.ssh/id_deploy release.tar.gz
