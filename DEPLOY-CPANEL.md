@@ -14,10 +14,10 @@ Hosting paths configured in `.cpanel.yml`:
 
 ### Setup & Deployment Procedure
 1. In cPanel → **Domains**, set the document root for `shop.weareonetechnation.com` to `/home/wearvpfc/youngmoney/public` (never `/home/wearvpfc/youngmoney`).
-2. Ensure `/home/wearvpfc/youngmoney/.env` exists on the server (created once from `.env.production.example` and configured with production MySQL, app key, and gateway credentials). `.cpanel.yml` excludes `.env`, `.env.*`, `storage/`, `bootstrap/cache/`, `vendor/`, `public/build/`, and `public/storage` so server-specific data, dependencies, uploaded assets, and user uploads are never overwritten or deleted.
+2. Ensure `/home/wearvpfc/youngmoney/.env` exists on the server (copy/upload `.env.production.example` manually when creating the server `.env`—it is excluded by `--exclude='./.env.*'`—and fill in production MySQL, app key, and gateway credentials). `.cpanel.yml` uses `/bin/tar` (since `rsync` is not installed on MilesWeb) and excludes `.env`, `.env.*`, `storage/`, `bootstrap/cache/`, `vendor/`, `public/build/`, `public/storage`, and `public/hot` so server-specific data, dependencies, uploaded assets, and user uploads are never overwritten or deleted.
 3. In cPanel → **Git Version Control**, ensure the repository is on branch `main` with **no uncommitted changes**, then click **Update from Remote** and **Deploy HEAD Commit**.
 4. **Post-deploy steps (first deploy or when dependencies/assets/routes change):**
-   - `vendor/` and `public/build/` are gitignored (`.gitignore` lines 21 and 16) and excluded from `rsync`.
+   - `vendor/` and `public/build/` are gitignored (`.gitignore` lines 21 and 16) and excluded from the `tar` deploy.
    - On the server (via cPanel Terminal/SSH) run `composer install --no-dev --optimize-autoloader --no-interaction` inside `/home/wearvpfc/youngmoney` (or upload pre-built `vendor/`).
    - Build frontend assets locally (`npm ci && npm run build`, which runs `vite build`) and upload `public/build/` (including `manifest.json` and `assets/`) to `/home/wearvpfc/youngmoney/public/build/`.
    - Run database migrations and cache refresh manually (never automatically in `.cpanel.yml`):
