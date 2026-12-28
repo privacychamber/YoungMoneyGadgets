@@ -42,7 +42,7 @@ jobs:
 
       - name: Package release archive
         run: |
-          tar -czf release.tar.gz \
+          tar -czf /tmp/release.tar.gz \
             --exclude='./.git' \
             --exclude='./.github' \
             --exclude='./.gitattributes' \
@@ -58,7 +58,6 @@ jobs:
             --exclude='./bootstrap/cache' \
             --exclude='./public/storage' \
             --exclude='./public/hot' \
-            --exclude='./release.tar.gz' \
             --exclude='*.log' \
             --exclude='*.sql' \
             --exclude='.DS_Store' \
@@ -94,7 +93,7 @@ jobs:
             -o StrictHostKeyChecking=yes \
             -o UserKnownHostsFile=~/.ssh/known_hosts \
             -o BatchMode=yes \
-            release.tar.gz \
+            /tmp/release.tar.gz \
             "${CPANEL_USER}@${CPANEL_HOST}:/home/wearvpfc/youngmoney-release-${GITHUB_SHA}.tar.gz"
 
       - name: Extract release and refresh Laravel caches
@@ -137,4 +136,4 @@ jobs:
 
       - name: Clean up SSH key
         if: always()
-        run: rm -f ~/.ssh/id_deploy release.tar.gz
+        run: rm -f ~/.ssh/id_deploy /tmp/release.tar.gz
