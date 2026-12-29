@@ -32,6 +32,7 @@ html {
   scroll-behavior: smooth;
   background-color: var(--ym-white);
   color: var(--ym-ink);
+  transition: background-color 220ms ease, color 220ms ease;
 }
 
 body {
@@ -42,6 +43,141 @@ body {
   color: var(--ym-ink);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+/* ===== Premium Light / Dark Theme Tokens ===== */
+html[data-theme="dark"] {
+  --ym-white: #09090b;
+  --ym-ink: #f4f4f5;
+  --ym-muted: #a1a1aa;
+  --ym-subtle: #a1a1aa;
+  --ym-grey: #18181b;
+  --ym-grey-hover: #27272a;
+  --ym-border: rgba(255, 255, 255, 0.10);
+  --ym-border-strong: rgba(255, 255, 255, 0.18);
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body {
+  background-color: #09090b;
+  background-image:
+    radial-gradient(ellipse 65% 45% at 10% -5%, rgba(21, 73, 154, 0.22), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 92% 8%, rgba(193, 250, 0, 0.08), transparent 65%);
+  color: #f4f4f5;
+}
+
+/* ===== Glassmorphism Header & Surfaces ===== */
+.ym-glass-header {
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid rgba(16, 16, 16, 0.08) !important;
+  box-shadow: 0 4px 30px rgba(16, 16, 16, 0.04);
+}
+
+html[data-theme="dark"] .ym-glass-header {
+  background: rgba(12, 12, 16, 0.72) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.ym-glass-panel {
+  background: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(16, 16, 16, 0.08);
+  box-shadow: 0 12px 36px rgba(16, 16, 16, 0.08);
+}
+
+html[data-theme="dark"] .ym-glass-panel {
+  background: rgba(20, 20, 26, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Theme toggle glass pill */
+.ym-theme-toggle {
+  background: rgba(16, 16, 16, 0.05);
+  border: 1px solid rgba(16, 16, 16, 0.10);
+  color: #101010;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: transform 150ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.ym-theme-toggle:hover {
+  background: rgba(16, 16, 16, 0.10);
+  transform: translateY(-1px);
+}
+
+html[data-theme="dark"] .ym-theme-toggle {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #c1fa00;
+}
+
+html[data-theme="dark"] .ym-theme-toggle:hover {
+  background: rgba(193, 250, 0, 0.14);
+  border-color: rgba(193, 250, 0, 0.4);
+}
+
+/* Dark mode surface & text harmonization across storefront pages */
+html[data-theme="dark"] .bg-white {
+  background-color: #111115 !important;
+}
+
+html[data-theme="dark"] .bg-\[\#F4F4F4\],
+html[data-theme="dark"] .bg-\[\#f4f4f4\] {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+html[data-theme="dark"] .hover\:bg-\[\#F4F4F4\]:hover,
+html[data-theme="dark"] .hover\:bg-\[\#ebebeb\]:hover {
+  background-color: rgba(255, 255, 255, 0.11) !important;
+}
+
+html[data-theme="dark"] .text-\[\#101010\] {
+  color: #f4f4f5 !important;
+}
+
+html[data-theme="dark"] .text-\[\#525252\],
+html[data-theme="dark"] .text-\[\#666\],
+html[data-theme="dark"] .text-\[\#666666\] {
+  color: #a1a1aa !important;
+}
+
+html[data-theme="dark"] .border-\[\#e5e5e5\],
+html[data-theme="dark"] .border-\[\#f0f0f0\],
+html[data-theme="dark"] .divide-\[\#f0f0f0\] > :not(:first-child) {
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f4f4f5;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #71717a;
+}
+
+html[data-theme="dark"] .bg-\[\#C1FA00\] {
+  color: #101010 !important;
+}
+
+html[data-theme="dark"] .bg-\[\#C1FA00\] .text-\[\#101010\] {
+  color: #101010 !important;
+}
+
+/* Keep brand ink buttons readable in dark mode */
+html[data-theme="dark"] .bg-\[\#101010\] {
+  background-color: #c1fa00 !important;
+  color: #101010 !important;
 }
 
 h1, h2, h3, .font-display {

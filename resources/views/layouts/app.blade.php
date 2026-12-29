@@ -29,6 +29,17 @@
         <script type="module" src="/build/{{ $jsFile }}"></script>
     @endif
     <style>[x-cloak]{display:none!important;}</style>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('ym-theme');
+                var theme = (saved === 'dark' || saved === 'light')
+                    ? saved
+                    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {}
+        })();
+    </script>
     @yield('head_extra')
 </head>
 <body class="min-h-screen flex flex-col bg-white text-[#101010] antialiased" x-data>
@@ -45,7 +56,7 @@
     {{-- Header (~72px desktop; 2-row mobile; collapses smoothly on downward scroll) --}}
     <header x-data="ymHeader()" @scroll.window.passive="onScroll()"
             :class="[hidden ? '-translate-y-full' : 'translate-y-0', scrolled ? 'ym-header-scrolled' : '']"
-            class="sticky top-0 z-40 w-full bg-white border-b border-[#e5e5e5] transition-transform duration-200 ease-out">
+            class="ym-glass-header sticky top-0 z-40 w-full transition-transform duration-200 ease-out">
         <div class="ym-container">
             <div class="flex items-center justify-between gap-3 h-[60px] lg:h-[72px]">
                 <div class="flex items-center gap-2 shrink-0">
@@ -140,7 +151,20 @@
                 </div>
 
                 {{-- Right icons --}}
-                <div class="flex items-center gap-1 shrink-0">
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button"
+                            x-data="{ isDark: document.documentElement.getAttribute('data-theme') === 'dark' }"
+                            @click="isDark = !isDark; document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light'); try { localStorage.setItem('ym-theme', isDark ? 'dark' : 'light'); } catch (e) {}"
+                            :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+                            :title="isDark ? 'Light mode' : 'Dark mode'"
+                            class="ym-theme-toggle w-10 h-10 flex items-center justify-center rounded-full cursor-pointer">
+                        <svg x-show="!isDark" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/>
+                        </svg>
+                        <svg x-show="isDark" x-cloak class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                        </svg>
+                    </button>
                     <a href="/wishlist" aria-label="Wishlist" class="relative w-11 h-11 flex items-center justify-center rounded-[4px] hover:bg-[#F4F4F4]">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
                         <span x-show="$store.ym.wishlistSlugs.length > 0" x-text="$store.ym.wishlistSlugs.length" x-cloak class="absolute top-1.5 right-1.5 min-w-[16px] h-[16px] px-1 rounded-[2px] bg-[#101010] text-white text-[10px] font-bold flex items-center justify-center tabular-nums"></span>
