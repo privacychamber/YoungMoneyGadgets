@@ -53,10 +53,10 @@
         $isProductRoute = request()->is('product/*');
     @endphp
 
-    {{-- Header (~72px desktop; 2-row mobile; collapses smoothly on downward scroll) --}}
+    {{-- Header (~72px desktop; 2-row mobile; always sticky at top) --}}
     <header x-data="ymHeader()" @scroll.window.passive="onScroll()"
-            :class="[hidden ? '-translate-y-full' : 'translate-y-0', scrolled ? 'ym-header-scrolled' : '']"
-            class="ym-glass-header sticky top-0 z-40 w-full transition-transform duration-200 ease-out">
+            :class="[scrolled ? 'ym-header-scrolled' : '']"
+            class="ym-glass-header sticky top-0 z-40 w-full transition-shadow duration-200 ease-out">
         <div class="ym-container">
             <div class="flex items-center justify-between gap-3 h-[60px] lg:h-[72px]">
                 <div class="flex items-center gap-2 shrink-0">

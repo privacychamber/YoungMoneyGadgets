@@ -174,10 +174,17 @@ html[data-theme="dark"] .bg-\[\#C1FA00\] .text-\[\#101010\] {
   color: #101010 !important;
 }
 
-/* Keep brand ink buttons readable in dark mode */
-html[data-theme="dark"] .bg-\[\#101010\] {
+/* Keep brand ink buttons readable in dark mode without turning footer/sections lime */
+html[data-theme="dark"] button.bg-\[\#101010\],
+html[data-theme="dark"] a.bg-\[\#101010\] {
   background-color: #c1fa00 !important;
   color: #101010 !important;
+}
+
+html[data-theme="dark"] footer {
+  background-color: #050507 !important;
+  color: #f4f4f5 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
 }
 
 h1, h2, h3, .font-display {
