@@ -187,6 +187,62 @@ html[data-theme="dark"] footer {
   border-top: 1px solid rgba(255, 255, 255, 0.10);
 }
 
+/* ===== Electro-style Announcement Marquee Bar ===== */
+.ym-announce-bar {
+  background-color: #101010;
+  color: #f4f4f5;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .ym-announce-bar {
+  background-color: #050507;
+  color: #f4f4f5;
+}
+
+.ym-marquee-track {
+  width: max-content;
+  animation: ym-marquee 32s linear infinite;
+}
+
+.ym-announce-bar:hover .ym-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes ym-marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ===== Electro-style Product Cards ===== */
+.ym-electro-card {
+  border-radius: 14px;
+  border: 1px solid rgba(16, 16, 16, 0.07);
+  padding: 12px;
+  background-color: #ffffff;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.ym-electro-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(16, 16, 16, 0.18);
+  box-shadow: 0 14px 30px rgba(16, 16, 16, 0.08);
+}
+
+html[data-theme="dark"] .ym-electro-card {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.10);
+}
+
+html[data-theme="dark"] .ym-electro-card:hover {
+  border-color: rgba(193, 250, 0, 0.45);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.50);
+}
+
+/* Crisp white product image well in both light and dark modes (signature Electro contrast) */
+html[data-theme="dark"] .ym-electro-card .ym-card-img-wrap {
+  background-color: #ffffff !important;
+}
+
 h1, h2, h3, .font-display {
   font-family: var(--font-display);
   font-weight: 900;

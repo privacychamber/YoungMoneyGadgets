@@ -7,11 +7,11 @@
     $totalAvail = $product->totalAvailableQty();
     $hasMultiple = $product->variants->count() > 1;
 @endphp
-<article class="group flex flex-col bg-white relative" x-data="{ variantSheet: false }">
-    <div class="ym-card-img-wrap relative aspect-square w-full bg-[#F4F4F4] rounded-[4px] overflow-hidden mb-3">
+<article class="ym-electro-card group flex flex-col relative" x-data="{ variantSheet: false }">
+    <div class="ym-card-img-wrap relative aspect-square w-full bg-[#F4F4F4] rounded-xl overflow-hidden mb-3">
         <a href="/product/{{ $product->slug }}" class="block w-full h-full">
             <img src="{{ $primaryImg }}" alt="{{ $product->title }}" loading="{{ ($priority ?? false) ? 'eager' : 'lazy' }}" width="600" height="600"
-                 class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.03]">
+                 class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-[1.04]">
             @if($secondaryImg && $secondaryImg !== $primaryImg)
                 <img src="{{ $secondaryImg }}" alt="" aria-hidden="true" loading="lazy" width="600" height="600"
                      class="ym-img-secondary absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-200">

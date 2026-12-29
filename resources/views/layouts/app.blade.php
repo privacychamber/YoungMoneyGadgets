@@ -53,6 +53,21 @@
         $isProductRoute = request()->is('product/*');
     @endphp
 
+    {{-- Electro-style Announcement Marquee Bar (INR / India only — no multi-currency) --}}
+    <div class="ym-announce-bar w-full overflow-hidden select-none" role="region" aria-label="Store announcements">
+        <div class="ym-marquee-track flex items-center whitespace-nowrap py-2 text-[11px] font-extrabold uppercase tracking-[0.12em]">
+            @for($i = 0; $i < 2; $i++)
+                <div class="flex items-center shrink-0" @if($i === 1) aria-hidden="true" @endif>
+                    <span class="mx-5 inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#C1FA00]"></span>Free shipping on orders over ₹999</span>
+                    <span class="mx-5 inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#C1FA00]"></span>100% genuine multi-brand tech</span>
+                    <span class="mx-5 inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#C1FA00]"></span>GST invoices included</span>
+                    <span class="mx-5 inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#C1FA00]"></span>7-day easy returns &amp; warranty</span>
+                    <span class="mx-5 inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#C1FA00]"></span>COD available pan-India</span>
+                </div>
+            @endfor
+        </div>
+    </div>
+
     {{-- Header (~72px desktop; 2-row mobile; always sticky at top) --}}
     <header x-data="ymHeader()" @scroll.window.passive="onScroll()"
             :class="[scrolled ? 'ym-header-scrolled' : '']"
