@@ -203,43 +203,64 @@
             </div>
         </div>
 
-        {{-- Desktop Shop Mega Menu --}}
+        {{-- Desktop Shop Mega Menu (Electro-style floating panel) --}}
         <div x-show="megaOpen" x-cloak style="display:none" @click.outside="megaOpen = false" @keydown.escape.window="megaOpen = false"
-             class="hidden lg:block absolute left-0 right-0 top-full bg-white border-b border-[#e5e5e5] shadow-[0_18px_40px_rgba(16,16,16,0.08)] z-40">
-            <div class="ym-container py-8 grid grid-cols-12 gap-8">
-                <div class="col-span-8 grid grid-cols-3 gap-x-8 gap-y-6">
-                    @foreach($depts as $deptSlug => $items)
-                        <div>
-                            <a href="/shop?department={{ $deptSlug }}" class="block text-[12px] font-bold uppercase tracking-[0.08em] text-[#525252] hover:text-[#101010] mb-2">
-                                {{ $items->first()->department_name }}
-                            </a>
-                            <ul class="space-y-1.5">
-                                @foreach($items as $cat)
-                                    <li><a href="/category/{{ $cat->slug }}" class="text-[14px] font-medium text-[#101010] hover:text-[#15499A]">{{ $cat->name }}</a></li>
-                                @endforeach
-                            </ul>
+             x-transition:enter="transition ease-out duration-150"
+             x-transition:enter-start="opacity-0 -translate-y-2"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-100"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 -translate-y-2"
+             class="hidden lg:block absolute left-0 right-0 top-full z-40 px-4 xl:px-11 pt-2">
+            <div class="ym-container bg-white border border-[#e5e5e5] rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.22)] overflow-hidden">
+                <div class="p-7 xl:p-9 grid grid-cols-12 gap-8 items-start">
+                    {{-- Left/Center: Department Categories with Thumbnails --}}
+                    <div class="col-span-8 grid grid-cols-3 gap-x-7 gap-y-6">
+                        @foreach($depts as $deptSlug => $items)
+                            <div>
+                                <a href="/shop?department={{ $deptSlug }}" class="block text-[12px] font-extrabold uppercase tracking-[0.08em] text-[#525252] hover:text-[#15499A] mb-3">
+                                    {{ $items->first()->department_name }}
+                                </a>
+                                <ul class="space-y-2">
+                                    @foreach($items as $cat)
+                                        <li>
+                                            <a href="/category/{{ $cat->slug }}" class="group flex items-center gap-3 text-[14px] font-semibold text-[#101010] hover:text-[#15499A] transition-colors">
+                                                <span class="w-9 h-9 rounded-lg bg-[#F4F4F4] overflow-hidden shrink-0 flex items-center justify-center border border-black/5">
+                                                    <img src="{{ $cat->image_path ?: '/images/cat-earbuds.jpg' }}" alt="" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-150">
+                                                </span>
+                                                <span class="truncate">{{ $cat->name }}</span>
+                                                @if($loop->first)
+                                                    <span class="text-[9px] font-extrabold uppercase tracking-[0.08em] bg-[#C1FA00] text-[#101010] px-1.5 py-0.5 rounded-[4px] shrink-0">Hot</span>
+                                                @elseif($loop->iteration === 2)
+                                                    <span class="text-[9px] font-extrabold uppercase tracking-[0.08em] bg-[#15499A] text-white px-1.5 py-0.5 rounded-[4px] shrink-0">New</span>
+                                                @endif
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endforeach
+                        <div class="col-span-3 pt-4 border-t border-[#f0f0f0] flex flex-wrap items-center gap-6">
+                            <a href="/collections/deals" class="text-[13px] font-bold hover:text-[#15499A]">Deals</a>
+                            <a href="/bundles" class="text-[13px] font-bold hover:text-[#15499A]">Build Your Own Bundle</a>
+                            <a href="/reels" class="text-[13px] font-bold hover:text-[#15499A]">Shoppable Reels</a>
+                            <a href="/compare" class="text-[13px] font-bold hover:text-[#15499A]">Compare Products</a>
+                            <a href="/business" class="text-[13px] font-bold hover:text-[#15499A]">Business &amp; Gifting</a>
+                            <a href="/brands" class="text-[13px] font-bold hover:text-[#15499A]">All Brands →</a>
                         </div>
-                    @endforeach
-                    <div class="col-span-3 pt-3 border-t border-[#f0f0f0] flex flex-wrap items-center gap-6">
-                        <a href="/collections/deals" class="text-[14px] font-bold hover:text-[#15499A]">Deals</a>
-                        <a href="/bundles" class="text-[14px] font-bold hover:text-[#15499A]">Build Your Own Bundle</a>
-                        <a href="/reels" class="text-[14px] font-bold hover:text-[#15499A]">Shoppable Reels</a>
-                        <a href="/compare" class="text-[14px] font-bold hover:text-[#15499A]">Compare Products</a>
-                        <a href="/business" class="text-[14px] font-bold hover:text-[#15499A]">Business & Gifting</a>
                     </div>
-                </div>
-                <div class="col-span-4 border-l border-[#e5e5e5] pl-8">
-                    <span class="block text-[12px] font-bold uppercase tracking-[0.08em] text-[#525252] mb-3">Brand index</span>
-                    <div class="grid grid-cols-2 gap-x-4 gap-y-2 mb-5">
-                        @foreach(($brands ?? collect())->where('destination_type', '!=', 'filtered_destination') as $b)
-                            <a href="/brands/{{ $b->slug }}" class="text-[13px] font-semibold hover:text-[#15499A]">{{ $b->name }}</a>
-                        @endforeach
-                    </div>
-                    <span class="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#525252] mb-2">Quick links</span>
-                    <div class="flex flex-wrap gap-1.5">
-                        @foreach(array_slice($quickLinks ?? [], 0, 6) as $ql)
-                            <a href="{{ $ql['href'] }}" class="text-[12px] font-medium bg-[#F4F4F4] hover:bg-[#C1FA00] px-2.5 py-1 rounded-[4px] transition-colors">{{ $ql['label'] }}</a>
-                        @endforeach
+
+                    {{-- Right: Electro-style Featured Editorial Card --}}
+                    <div class="col-span-4">
+                        <a href="/drops" class="group relative block rounded-2xl overflow-hidden aspect-[4/3] bg-[#101010] shadow-lg">
+                            <img src="/images/hero-audio-edit.jpg" alt="New drops and featured audio gear" loading="lazy" class="w-full h-full object-cover object-[70%_25%] group-hover:scale-105 transition-transform duration-300">
+                            <div class="absolute inset-0" style="background: linear-gradient(180deg, rgba(16,16,16,0.08) 0%, rgba(16,16,16,0.82) 100%);"></div>
+                            <div class="absolute bottom-4 left-4 right-4 text-white space-y-2">
+                                <p class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#C1FA00]">Fresh Drop</p>
+                                <p class="font-display text-[20px] font-black leading-tight">New item. Best price.</p>
+                                <span class="inline-flex items-center gap-1 text-[12px] font-extrabold bg-[#C1FA00] text-[#101010] px-3 py-1.5 rounded-lg">Shop now →</span>
+                            </div>
+                        </a>
                     </div>
                 </div>
             </div>
