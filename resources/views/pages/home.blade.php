@@ -14,15 +14,16 @@
                     $lines = explode("\n", $sec->title ?: "Find your\nfrequency.");
                     $ov = max(0.15, min(0.65, ($sec->contrast_overlay ?? 30) / 100));
                 @endphp
-                <section class="relative w-full bg-[#15499A] overflow-hidden" aria-label="Featured campaign">
-                    <div class="hidden md:block relative w-full h-[520px] lg:h-[580px]">
+                <section class="ym-container pt-4 lg:pt-6" aria-label="Featured campaign">
+                    <div class="relative w-full bg-[#15499A] rounded-2xl overflow-hidden border border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.35)]">
+                    <div class="hidden md:block relative w-full h-[500px] lg:h-[560px]">
                         <img src="{{ $sec->desktop_image ?: '/images/hero-audio-edit.jpg' }}"
                              alt="Young Indian listener wearing classic black over-ear wireless headphones and a cobalt blue track jacket against blue sky"
                              fetchpriority="high" loading="eager"
                              class="absolute inset-0 w-full h-full object-cover"
                              style="object-position: {{ $sec->focal_point ?: '72% 28%' }}">
                         <div class="absolute inset-0" style="background: linear-gradient(90deg, rgba(14,53,117,{{ min(0.92, $ov + 0.5) }}) 0%, rgba(21,73,154,{{ $ov + 0.14 }}) 42%, rgba(21,73,154,0) 72%);"></div>
-                        <div class="relative z-10 ym-container h-full flex items-center">
+                        <div class="relative z-10 px-10 lg:px-16 h-full flex items-center">
                             <div class="w-[46%] max-w-[540px] text-white space-y-5">
                                 @if($sec->eyebrow)
                                     <p class="text-[12px] font-bold uppercase tracking-[0.14em] text-white/90">{{ $sec->eyebrow }}</p>
@@ -84,11 +85,14 @@
                     </div>
                     <div class="flex gap-4 overflow-x-auto ym-no-scrollbar snap-x snap-mandatory -mx-4 px-4 lg:mx-0 lg:px-0 lg:grid lg:grid-cols-6 lg:gap-5">
                         @foreach($homeCategories as $cat)
-                            <a href="/category/{{ $cat->slug }}" class="group snap-start shrink-0 w-[40vw] sm:w-[26vw] lg:w-auto flex flex-col">
-                                <div class="w-full aspect-square bg-[#F4F4F4] rounded-[4px] overflow-hidden mb-2.5">
-                                    <img src="{{ $cat->image_path ?: '/images/cat-earbuds.jpg' }}" alt="{{ $cat->name }}" loading="lazy" width="360" height="360" class="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-200">
+                            <a href="/category/{{ $cat->slug }}" class="ym-electro-card group snap-start shrink-0 w-[40vw] sm:w-[26vw] lg:w-auto flex flex-col">
+                                <div class="ym-card-img-wrap w-full aspect-square bg-[#F4F4F4] rounded-xl overflow-hidden mb-2.5">
+                                    <img src="{{ $cat->image_path ?: '/images/cat-earbuds.jpg' }}" alt="{{ $cat->name }}" loading="lazy" width="360" height="360" class="w-full h-full object-cover group-hover:scale-[1.05] transition-transform duration-200">
                                 </div>
-                                <span class="text-[14px] font-bold group-hover:text-[#15499A]">{{ $cat->home_label ?: $cat->name }}</span>
+                                <span class="text-[14px] font-bold group-hover:text-[#C1FA00] transition-colors flex items-center justify-between">
+                                    <span>{{ $cat->home_label ?: $cat->name }}</span>
+                                    <span aria-hidden="true" class="opacity-60 group-hover:opacity-100">→</span>
+                                </span>
                             </a>
                         @endforeach
                     </div>
@@ -136,7 +140,7 @@
             @case('under_2k_banner')
                 @if($under2kLive->isNotEmpty())
                 <section class="ym-container pt-14 lg:pt-20">
-                    <div class="bg-[#C1FA00] rounded-[6px] overflow-hidden grid grid-cols-1 md:grid-cols-12 items-center">
+                    <div class="bg-[#C1FA00] rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 items-center shadow-[0_20px_50px_rgba(193,250,0,0.12)]">
                         <div class="md:col-span-6 p-7 lg:p-12 space-y-4">
                             <p class="text-[12px] font-bold uppercase tracking-[0.12em] text-[#101010]">{{ $sec->eyebrow }} · {{ $under2kLive->count() }} IN STOCK</p>
                             <h2 class="font-display text-[34px] lg:text-[46px] font-bold leading-[1.02] tracking-[-0.035em] text-[#101010]">
@@ -233,7 +237,7 @@
             {{-- 08 CINEMA AT HOME --}}
             @case('editorial_dark')
                 <section class="ym-container pt-14 lg:pt-20">
-                    <div class="relative bg-[#101010] text-white rounded-[6px] overflow-hidden min-h-[340px] lg:min-h-[420px] flex items-center">
+                    <div class="relative bg-[#101010] text-white rounded-2xl overflow-hidden border border-white/10 min-h-[340px] lg:min-h-[420px] flex items-center shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
                         <img src="{{ $sec->desktop_image ?: '/images/editorial-soundbar.jpg' }}" alt="Matte black 2.1 channel soundbar and subwoofer" loading="lazy" class="absolute inset-0 w-full h-full object-cover object-[72%_55%] opacity-85">
                         <div class="absolute inset-0" style="background: linear-gradient(90deg, rgba(16,16,16,0.92) 0%, rgba(16,16,16,0.68) 46%, rgba(16,16,16,0.12) 100%);"></div>
                         <div class="relative z-10 p-7 lg:p-14 max-w-[520px] space-y-4">
