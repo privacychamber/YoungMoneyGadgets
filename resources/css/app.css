@@ -24,8 +24,8 @@
   --color-ym-grey: #f4f4f4;
   --color-ym-cobalt: #15499a;
   --color-ym-lime: #c1fa00;
-  --font-display: "Space Grotesk", "Manrope", system-ui, sans-serif;
-  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-display: "Archivo", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 }
 
 html {

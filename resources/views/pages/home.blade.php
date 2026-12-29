@@ -27,7 +27,7 @@
                                 @if($sec->eyebrow)
                                     <p class="text-[12px] font-bold uppercase tracking-[0.14em] text-white/90">{{ $sec->eyebrow }}</p>
                                 @endif
-                                <h1 class="font-display text-[54px] lg:text-[70px] font-bold leading-[0.98] tracking-[-0.04em]">
+                                <h1 class="font-display text-[58px] lg:text-[84px] font-black leading-[0.94] tracking-[-0.045em]">
                                     @foreach($lines as $line)
                                         <span class="block">{{ $line }}</span>
                                     @endforeach
@@ -58,7 +58,7 @@
                             @if($sec->eyebrow)
                                 <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-white/85">{{ $sec->eyebrow }}</p>
                             @endif
-                            <h1 class="font-display text-[38px] font-bold leading-[1.0] tracking-[-0.04em]">
+                            <h1 class="font-display text-[44px] font-black leading-[0.96] tracking-[-0.04em]">
                                 @foreach($lines as $line)
                                     <span class="block">{{ $line }}</span>
                                 @endforeach
