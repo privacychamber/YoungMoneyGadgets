@@ -213,19 +213,19 @@ html[data-theme="dark"] .ym-announce-bar {
   100% { transform: translateX(-50%); }
 }
 
-/* ===== Electro-style Product Cards ===== */
+/* ===== Electro-style Product Cards (larger premium footprint) ===== */
 .ym-electro-card {
-  border-radius: 14px;
-  border: 1px solid rgba(16, 16, 16, 0.07);
-  padding: 12px;
+  border-radius: 18px;
+  border: 1px solid rgba(16, 16, 16, 0.08);
+  padding: 16px;
   background-color: #ffffff;
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
 .ym-electro-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(16, 16, 16, 0.18);
-  box-shadow: 0 14px 30px rgba(16, 16, 16, 0.08);
+  transform: translateY(-4px);
+  border-color: rgba(16, 16, 16, 0.20);
+  box-shadow: 0 18px 36px rgba(16, 16, 16, 0.10);
 }
 
 html[data-theme="dark"] .ym-electro-card {
@@ -234,13 +234,35 @@ html[data-theme="dark"] .ym-electro-card {
 }
 
 html[data-theme="dark"] .ym-electro-card:hover {
-  border-color: rgba(193, 250, 0, 0.45);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.50);
+  border-color: rgba(193, 250, 0, 0.50);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
 }
 
 /* Crisp white product image well in both light and dark modes (signature Electro contrast) */
 html[data-theme="dark"] .ym-electro-card .ym-card-img-wrap {
   background-color: #ffffff !important;
+}
+
+/* ===== Electro-style Continuous Big Marquee Slider Section ===== */
+.ym-section-marquee {
+  background: rgba(16, 16, 16, 0.04);
+  border-top: 1px solid rgba(16, 16, 16, 0.08);
+  border-bottom: 1px solid rgba(16, 16, 16, 0.08);
+}
+
+html[data-theme="dark"] .ym-section-marquee {
+  background: rgba(255, 255, 255, 0.03);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ym-section-marquee-track {
+  width: max-content;
+  animation: ym-marquee 28s linear infinite;
+}
+
+.ym-section-marquee:hover .ym-section-marquee-track {
+  animation-play-state: paused;
 }
 
 h1, h2, h3, .font-display {
@@ -265,7 +287,7 @@ h2 {
 
 .ym-container {
   width: 100%;
-  max-width: 1440px;
+  max-width: 1800px;
   margin-left: auto;
   margin-right: auto;
   padding-left: 16px;
@@ -274,22 +296,29 @@ h2 {
 
 @media (min-width: 768px) {
   .ym-container {
-    padding-left: 32px;
-    padding-right: 32px;
+    padding-left: 28px;
+    padding-right: 28px;
   }
 }
 
 @media (min-width: 1280px) {
   .ym-container {
-    padding-left: 48px;
-    padding-right: 48px;
+    padding-left: 44px;
+    padding-right: 44px;
   }
 }
 
 @media (min-width: 1440px) {
   .ym-container {
-    padding-left: 64px;
-    padding-right: 64px;
+    padding-left: 56px;
+    padding-right: 56px;
+  }
+}
+
+@media (min-width: 1800px) {
+  .ym-container {
+    padding-left: 72px;
+    padding-right: 72px;
   }
 }
 

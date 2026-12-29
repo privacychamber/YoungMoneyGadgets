@@ -192,6 +192,31 @@
                         @endforeach
                     </div>
                 </section>
+
+                {{-- Electro-style Continuous Big Marquee Slider --}}
+                <section class="ym-section-marquee w-full overflow-hidden mt-14 lg:mt-20 py-5 lg:py-6 select-none" aria-label="Featured highlights">
+                    <div class="ym-section-marquee-track flex items-center whitespace-nowrap">
+                        @for($m = 0; $m < 2; $m++)
+                            <div class="flex items-center shrink-0" @if($m === 1) aria-hidden="true" @endif>
+                                @foreach([
+                                    ['/images/cat-headphones.jpg', 'Elevate Your Audio'],
+                                    ['/images/cat-earbuds.jpg', 'Premium Audio Gear'],
+                                    ['/images/cat-speakers.jpg', 'Signature Bass & Clarity'],
+                                    ['/images/cat-watches.jpg', 'Smart Tech Everyday'],
+                                ] as [$mImg, $mText])
+                                    <div class="mx-8 lg:mx-12 inline-flex items-center gap-4 lg:gap-5">
+                                        <span class="w-12 h-12 lg:w-14 lg:h-14 rounded-xl bg-white p-1.5 overflow-hidden shadow-md shrink-0 inline-flex items-center justify-center">
+                                            <img src="{{ $mImg }}" alt="" class="w-full h-full object-contain">
+                                        </span>
+                                        <span class="font-display text-[22px] sm:text-[28px] lg:text-[34px] font-black tracking-[-0.03em] text-[#101010] dark:text-[#C1FA00]" style="color: #C1FA00; text-shadow: 0 2px 14px rgba(193,250,0,0.18);">
+                                            {{ $mText }}
+                                        </span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endfor
+                    </div>
+                </section>
                 @break
 
             {{-- 06 LEVEL UP YOUR SETUP --}}
